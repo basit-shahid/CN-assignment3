@@ -1,0 +1,51 @@
+# Project Progress
+
+Updated: 2026-12-10
+
+## Phase 0 — Repository and environment setup
+
+- Initialized the Git repository on `main` and connected it to the GitHub remote.
+- Added the project folders, `.gitignore`, `.gitattributes`, starter README, and shared configuration.
+- Created a Windows Python virtual environment using Python 3.13.3.
+- Added `docs/environment.md` for the Ubuntu machine results.
+- **Pending:** Ubuntu sanity-check commands and machine details; the test machine was not available yet.
+
+## Phase 1 — Proposal and protocol
+
+- Wrote `docs/proposal.md` with stakeholders, requirements, architecture, experiment plan, calculations, risks, and limitations.
+- Implemented length-prefixed JSON encoding and `FrameDecoder` in `exam/protocol.py`.
+- Added protocol tests for complete frames, split frames, coalesced frames, oversized lengths, malformed JSON, and missing message types.
+- Added `docs/phase1.md` to explain framing, implementation, and tests.
+- **Checks:** Protocol tests passed on Windows.
+
+## Phase 2 — Durable shared core
+
+- Implemented SQLite WAL storage in `exam/store.py`, including save idempotency, sequence validation, submission, and recovery.
+- Implemented secure session tokens, resume data, and server-authoritative time in `exam/session.py`.
+- Implemented thread-safe counters, latency buckets, and periodic CSV output in `exam/metrics.py`.
+- Added `tests/test_store_session.py` and `docs/phase2.md`.
+- **Checks:** The full suite passed with 17 tests on Windows.
+- **Pending:** Verify acknowledged-save durability with the required Ubuntu crash test.
+
+## Phase 3 — Thread-per-connection server
+
+- Implemented V1 in `exam/server_threaded.py`, using the shared protocol, session manager, store, and metrics.
+- Added socket timeouts, TCP_NODELAY, and guarded TCP keep-alive settings.
+- Added `loadgen/smoke_client.py` for LOGIN, GET_PAPER, SAVE, HEARTBEAT, and SUBMIT.
+- Added `experiments/phase3_crash_recovery.py` to ACK a save, force-stop the server, restart it with the same database, and check RESUME recovery.
+- Added `docs/phase3.md`; ignored generated logs and SQLite WAL sidecars.
+- **Checks:** 17 Windows unit tests passed; the smoke flow passed; Windows forced-process restart recovered the ACKed answer.
+- **Pending:** Run the crash/restart script on Ubuntu. Only its Linux SIGKILL run provides the required `kill -9` evidence.
+
+## Repository and commits
+
+- The work through commit `1b20406` is pushed to GitHub `main`.
+- `AI_USAGE.md` was removed at the student's request in commit `1b20406`.
+- Performance results and transport evidence have not yet been collected; Windows runs so far were logic/recovery checks only.
+
+## Next steps
+
+1. When Ubuntu is available, fill in `docs/environment.md` with the requested system details.
+2. Run the Phase 3 crash/recovery script on Ubuntu and preserve its output as evidence.
+3. Begin Phase 4: NAT-aware limits and the asyncio server with a dedicated SQLite writer thread.
+4. Continue the required Ubuntu experiments and transport captures before reporting performance conclusions.
