@@ -1,0 +1,67 @@
+# Phase 3 Guide: Thread-Per-Connection Server
+
+## What this phase adds
+
+`exam/server_threaded.py` is V1, the required thread-per-connection TCP server. It connects Phase 1's length-prefixed JSON protocol to Phase 2's session manager, durable SQLite store, and metrics. A listener thread accepts connections; each accepted socket is handled by its own worker thread.
+
+## Server flow
+
+1. Run `python -m exam.server_threaded` from the repository root.
+2. The server binds to `127.0.0.1:9000`, listens, and starts its metrics CSV writer.
+3. `accept()` returns a new socket for each client; the server starts a handler thread for that socket.
+4. The handler configures a read timeout, TCP_NODELAY, and SO_KEEPALIVE (with supported keep-alive tuning guarded by platform checks).
+5. It reads bytes and gives them to `FrameDecoder`, which waits for complete framed JSON messages.
+6. The dispatcher routes LOGIN, GET_PAPER, SAVE, HEARTBEAT, RESUME, and SUBMIT to the shared `SessionManager` and `Store`.
+7. Responses are sent with `encode_message`. SAVE is sent as ACK only after the store's transaction returns from commit.
+
+## Demo login
+
+The demonstration server accepts any non-empty student ID when the password equals `exam-demo`. This is only a test credential so the protocol can be exercised. It is not production authentication; a real system needs stored password hashes and a proper credential policy.
+
+## Run the smoke client on Windows
+
+Start the server in one PowerShell terminal from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m exam.server_threaded
+```
+
+In a second terminal, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m loadgen.smoke_client
+```
+
+Expected flow: LOGIN_OK, a paper with questions, SAVE ACK, heartbeat ACK, and final SUBMIT ACK. The client suppresses the session token in its printed output.
+
+## Crash/restart check
+
+Run from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m experiments.phase3_crash_recovery
+```
+
+The script chooses a local port, launches the threaded server with a database in `results/`, logs in, saves an answer, waits for its ACK, kills the process, restarts the server against the same database, then resumes the token and checks the saved question ID and next sequence.
+
+On Windows this is a logic/recovery check using forced process termination. The output explicitly reports `linux_kill_9_evidence: False`. On Ubuntu the same script uses SIGKILL (`kill -9` behavior), and a passing Ubuntu run is the required crash-durability evidence. Preserve the output and server/database evidence required by the report; do not use Windows results as performance or Linux crash evidence.
+
+## Current checks
+
+- The complete unittest suite passed: 17 tests.
+- The smoke client completed LOGIN, GET_PAPER, SAVE, HEARTBEAT, and SUBMIT on Windows.
+- The crash/restart script recovered the acknowledged answer on Windows; this is not the Ubuntu kill-9 proof.
+
+## Limits carried into later phases
+
+- The server does not yet enforce global connection or in-flight request caps. Phase 4 adds NAT-aware limits and BUSY behavior.
+- The read timeout limits inactivity between reads, but a client that slowly drips bytes can extend a frame indefinitely. Phase 4 will add stronger slow-client/header limits.
+- The demo password is intentionally not real authentication.
+- Windows measurements do not count. All performance and transport evidence must come from Ubuntu.
+
+## Viva review
+
+1. What work happens in the accept loop and what work happens in a client handler?
+2. How does a SAVE reach durable storage before the server sends its ACK?
+3. What does TCP_NODELAY change for small writes?
+4. Why is the Windows forced-termination result not evidence for Ubuntu `kill -9` durability?

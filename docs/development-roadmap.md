@@ -33,4 +33,6 @@ Keep durable storage, idempotency, resume, both required server models, E1/E2/E3
 
 - Phase 0: complete for now; Ubuntu environment check is deferred.
 - Phase 1: proposal and protocol complete; commits pushed to GitHub.
-- Next: Phase 2, beginning with storage concepts and `exam/store.py`.
+- Phase 2: storage, sessions, and metrics implemented; Windows logic tests passed.
+- Phase 3: threaded server, smoke client, and crash/restart script implemented; Ubuntu kill-9 evidence remains pending.
+- Next: review Phase 3 behavior and commit/push it, then begin Phase 4 limits and asyncio server.
