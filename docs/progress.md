@@ -44,8 +44,10 @@ Updated: 2026-12-10
 - Added `tests/test_limits.py`, including the 40-clients-from-one-IP case.
 - Added end-to-end threaded-server BUSY tests for the global and pre-login IP limits.
 - Added `Store.save_answers_batch()` for one-transaction save batches with per-request validation errors.
-- Added `docs/phase4.md`; asyncio writer and server remain to be built.
-- **Checks:** 27 unit tests passed on Windows; threaded server crash/recovery check passed with Windows process termination.
+- Added `exam/async_writer.py` with a bounded queue, short batch window, and future delivery only after batch commit.
+- Added `exam/server_async.py` using asyncio streams and the shared protocol/session/store/limits/metrics.
+- Added absolute incomplete-frame timeouts to both server models and expanded the Docker smoke workflow to run both.
+- **Checks:** 34 unit tests passed on Windows, including asyncio end-to-end, slow partial-frame behavior, and writer shutdown draining. Ubuntu checks and performance evidence remain pending.
 
 ## Linux operator preparation
 

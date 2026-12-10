@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 from .config import (
+    HEADER_TIMEOUT_SECONDS,
     HEARTBEAT_INTERVAL_SECONDS,
     IDLE_TIMEOUT_SECONDS,
     LISTEN_BACKLOG,
@@ -55,12 +56,14 @@ class ExamTCPServer:
         paper=None,
         demo_password=DEMO_PASSWORD,
         limits=None,
+        header_timeout_seconds=HEADER_TIMEOUT_SECONDS,
     ):
         self.host = host
         self.port = port
         self.metrics_path = Path(metrics_path) if metrics_path is not None else None
         self.paper = PAPER if paper is None else paper
         self.demo_password = demo_password
+        self.header_timeout_seconds = float(header_timeout_seconds)
 
         self.store = Store(db_path)
         self.sessions = SessionManager(self.store, exam_duration_seconds)
@@ -175,11 +178,37 @@ class ExamTCPServer:
         connected_at = time.perf_counter()
         try:
             self._set_client_options(client_socket)
+            frame_started_at = None
             while not self._stop_event.is_set():
+                read_timeout = READ_TIMEOUT_SECONDS
+                if decoder.pending_bytes:
+                    remaining_frame_time = (
+                        self.header_timeout_seconds
+                        - (time.monotonic() - frame_started_at)
+                    )
+                    if remaining_frame_time <= 0:
+                        self.metrics.increment("header_timeouts")
+                        self._send(client_socket, {
+                            "type": "ERROR", "code": "READ_TIMEOUT",
+                            "msg": "incomplete frame timed out",
+                        })
+                        break
+                    read_timeout = min(read_timeout, remaining_frame_time)
+                client_socket.settimeout(read_timeout)
                 try:
                     data = client_socket.recv(4096)
                 except socket.timeout:
-                    self.metrics.increment("read_timeouts")
+                    has_partial_frame = bool(decoder.pending_bytes)
+                    self.metrics.increment("header_timeouts" if has_partial_frame
+                                           else "read_timeouts")
+                    if has_partial_frame:
+                        try:
+                            self._send(client_socket, {
+                                "type": "ERROR", "code": "READ_TIMEOUT",
+                                "msg": "incomplete frame timed out",
+                            })
+                        except OSError:
+                            pass
                     break
                 if not data:
                     break
@@ -191,6 +220,12 @@ class ExamTCPServer:
                     self._send(client_socket, {"type": "ERROR", "code": "BAD_FRAME",
                                                "msg": "invalid protocol frame"})
                     break
+
+                if decoder.pending_bytes:
+                    if frame_started_at is None or messages:
+                        frame_started_at = time.monotonic()
+                else:
+                    frame_started_at = None
 
                 for message in messages:
                     started_at = time.perf_counter()

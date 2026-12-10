@@ -32,6 +32,11 @@ class FrameDecoder:
         self.max_frame_bytes = max_frame_bytes
         self._buffer = bytearray()
 
+    @property
+    def pending_bytes(self):
+        """Number of bytes buffered from an incomplete frame."""
+        return len(self._buffer)
+
     def feed(self, data):
         """Add bytes and return all complete JSON message objects."""
         if not isinstance(data, (bytes, bytearray, memoryview)):

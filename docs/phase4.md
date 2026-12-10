@@ -23,13 +23,23 @@ The threaded server now uses `Limits`, so V1 and V3 can use one shared policy. I
 
 This is the storage primitive the asyncio writer thread will use. It must resolve request futures only after this method returns successfully, because return happens after the shared commit.
 
-The Windows unit suite currently passes 27 tests, including limit admission, TCP BUSY responses, sequential multi-save batches, and per-item batch errors. These are logic checks; no Ubuntu measurement has been made.
+The Windows unit suite currently passes 34 tests, including limit admission, TCP BUSY responses, sequential multi-save batches, per-item batch errors, asyncio protocol flow, incomplete-frame timeouts, and writer shutdown draining a queued save. These are logic checks; no Ubuntu measurement has been made.
 
 ## Next Phase 4 steps
 
-1. Build a bounded queue and dedicated writer thread for asyncio. Collect requests for a short group-commit window, commit the batch, and only then resolve each request's future so its handler can send ACK.
-2. Implement `exam/server_async.py` using asyncio streams and the same protocol, `SessionManager`, `Store`, `Limits`, and metrics.
-3. Run identical protocol smoke behavior against threaded and asyncio versions.
+### Step 3 completed: asyncio writer and server
+
+`exam/async_writer.py` has a bounded queue and a dedicated worker thread. It gathers requests for the short batch window (5 ms by default), calls `save_answers_batch`, and signals each asyncio future only after that call returns from commit. The queue limit is tied to the configured in-flight request cap; a full queue returns BUSY.
+
+`exam/server_async.py` uses asyncio streams and the same protocol, session manager, store, limits, and metrics as V1. SQLite calls for LOGIN, RESUME, HEARTBEAT, and SUBMIT are moved to a worker thread with `asyncio.to_thread`; SAVE uses the group-commit writer. Both models now have an absolute incomplete-frame timeout and return a framed READ_TIMEOUT error for slow partial frames.
+
+The shared smoke flow in the Docker lab now runs both the threaded server on port 9000 and asyncio server on port 9001. The container bundle has not yet been built or run on Ubuntu.
+
+### Remaining Phase 4 checks
+
+1. Run the same smoke behavior against both server models and review parity for errors, retry behavior, deadlines, and limits.
+2. Check shutdown while saves are queued; ensure queued futures resolve and committed answers remain recoverable.
+3. Run the shared tests and smoke clients on Ubuntu, then prepare concurrency comparisons for Phase 5/6.
 
 Do not run SQLite writes or commits directly in the asyncio event loop. The writer thread must signal completion back to the event loop safely.
 

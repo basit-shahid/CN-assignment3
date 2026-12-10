@@ -30,7 +30,7 @@ If Compose is missing but Docker Engine is installed, Docker documents installin
    bash run_linux_container.sh all
    ```
 
-   The first run may take several minutes because Docker downloads Ubuntu and installs tools. It runs the sanity check, unit tests, threaded-server smoke flow, and crash/restart recovery.
+   The first run may take several minutes because Docker downloads Ubuntu and installs tools. It runs the sanity check, unit tests, threaded and asyncio smoke flows, and crash/restart recovery.
 
 4. For individual checks, use one of:
 
