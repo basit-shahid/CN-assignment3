@@ -93,63 +93,117 @@ class Store:
 
     def save_answer(self, token, seq, qid, answer, now=None):
         """Save once; an identical retry is accepted without a second answer row."""
-        if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
-            raise ValueError("seq must be a positive integer")
-        if not isinstance(qid, str) or not qid:
-            raise ValueError("qid must be a non-empty string")
-        answer_json = json.dumps(
-            answer, separators=(",", ":"), ensure_ascii=False, sort_keys=True
-        )
-        now = time.time() if now is None else float(now)
+        result = self.save_answers_batch([{
+            "token": token, "seq": seq, "qid": qid, "answer": answer, "now": now,
+        }])[0]
+        if isinstance(result, Exception):
+            raise result
+        return result
 
+    def save_answers_batch(self, items):
+        """Commit several saves in one transaction and return one result per item.
+
+        A validation/sequence error is returned at its position without
+        discarding other valid items in the same batch. Database-level errors
+        abort the whole transaction and are raised to the caller.
+        """
+        prepared = [self._prepare_save(item) for item in items]
+        if not prepared:
+            return []
         with self._lock:
             connection = self._connection
             connection.execute("BEGIN IMMEDIATE")
             try:
-                session = connection.execute(
-                    "SELECT next_seq, deadline_at, submitted_at FROM sessions "
-                    "WHERE token = ?", (token,)
-                ).fetchone()
-                if session is None:
-                    raise SessionNotFound("unknown session")
-                if session["submitted_at"] is not None or now >= session["deadline_at"]:
-                    raise SessionClosed("session is submitted or past its deadline")
-                prior = connection.execute(
-                    "SELECT kind, qid, answer_json FROM requests "
-                    "WHERE session_token = ? AND seq = ?", (token, seq)
-                ).fetchone()
-                if prior is not None:
-                    if (prior["kind"] == "SAVE" and prior["qid"] == qid
-                            and prior["answer_json"] == answer_json):
-                        connection.commit()
-                        return {"seq": seq, "duplicate": True,
-                                "next_seq": session["next_seq"]}
-                    raise SequenceError("sequence number was already used for different data",
-                                        expected=session["next_seq"])
-                if seq != session["next_seq"]:
-                    raise SequenceError("unexpected sequence number",
-                                        expected=session["next_seq"])
-                connection.execute(
-                    "INSERT INTO requests(session_token, seq, kind, qid, answer_json) "
-                    "VALUES (?, ?, 'SAVE', ?, ?)", (token, seq, qid, answer_json)
-                )
-                connection.execute(
-                    "INSERT INTO answers(session_token, qid, seq, answer_json, updated_at) "
-                    "VALUES (?, ?, ?, ?, ?) "
-                    "ON CONFLICT(session_token, qid) DO UPDATE SET "
-                    "seq=excluded.seq, answer_json=excluded.answer_json, "
-                    "updated_at=excluded.updated_at",
-                    (token, qid, seq, answer_json, now),
-                )
-                connection.execute(
-                    "UPDATE sessions SET next_seq = next_seq + 1 WHERE token = ?", (token,)
-                )
+                results = []
+                for index, item in enumerate(prepared):
+                    if isinstance(item, Exception):
+                        results.append(item)
+                        continue
+                    savepoint = "save_{}".format(index)
+                    connection.execute("SAVEPOINT " + savepoint)
+                    try:
+                        result = self._apply_prepared_save(connection, item)
+                    except (StoreError, ValueError, TypeError) as exc:
+                        connection.execute("ROLLBACK TO " + savepoint)
+                        results.append(exc)
+                    else:
+                        results.append(result)
+                    finally:
+                        connection.execute("RELEASE " + savepoint)
                 connection.commit()
-                return {"seq": seq, "duplicate": False, "next_seq": seq + 1}
+                return results
             except Exception:
                 if connection.in_transaction:
                     connection.rollback()
                 raise
+
+    @staticmethod
+    def _prepare_save(item):
+        try:
+            token = item["token"]
+            seq = item["seq"]
+            qid = item["qid"]
+            answer_json = json.dumps(
+                item["answer"], separators=(",", ":"), ensure_ascii=False,
+                sort_keys=True,
+            )
+            now = time.time() if item.get("now") is None else float(item["now"])
+            if not isinstance(token, str) or not token:
+                raise ValueError("token must be a non-empty string")
+            if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
+                raise ValueError("seq must be a positive integer")
+            if not isinstance(qid, str) or not qid:
+                raise ValueError("qid must be a non-empty string")
+            return {"token": token, "seq": seq, "qid": qid,
+                    "answer_json": answer_json, "now": now}
+        except (KeyError, TypeError, ValueError) as exc:
+            return ValueError("invalid save request: {}".format(exc))
+
+    @staticmethod
+    def _apply_prepared_save(connection, item):
+        token = item["token"]
+        seq = item["seq"]
+        qid = item["qid"]
+        answer_json = item["answer_json"]
+        now = item["now"]
+        session = connection.execute(
+            "SELECT next_seq, deadline_at, submitted_at FROM sessions "
+            "WHERE token = ?", (token,)
+        ).fetchone()
+        if session is None:
+            raise SessionNotFound("unknown session")
+        if session["submitted_at"] is not None or now >= session["deadline_at"]:
+            raise SessionClosed("session is submitted or past its deadline")
+        prior = connection.execute(
+            "SELECT kind, qid, answer_json FROM requests "
+            "WHERE session_token = ? AND seq = ?", (token, seq)
+        ).fetchone()
+        if prior is not None:
+            if (prior["kind"] == "SAVE" and prior["qid"] == qid
+                    and prior["answer_json"] == answer_json):
+                return {"seq": seq, "duplicate": True,
+                        "next_seq": session["next_seq"]}
+            raise SequenceError("sequence number was already used for different data",
+                                expected=session["next_seq"])
+        if seq != session["next_seq"]:
+            raise SequenceError("unexpected sequence number",
+                                expected=session["next_seq"])
+        connection.execute(
+            "INSERT INTO requests(session_token, seq, kind, qid, answer_json) "
+            "VALUES (?, ?, 'SAVE', ?, ?)", (token, seq, qid, answer_json)
+        )
+        connection.execute(
+            "INSERT INTO answers(session_token, qid, seq, answer_json, updated_at) "
+            "VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(session_token, qid) DO UPDATE SET "
+            "seq=excluded.seq, answer_json=excluded.answer_json, "
+            "updated_at=excluded.updated_at",
+            (token, qid, seq, answer_json, now),
+        )
+        connection.execute(
+            "UPDATE sessions SET next_seq = next_seq + 1 WHERE token = ?", (token,)
+        )
+        return {"seq": seq, "duplicate": False, "next_seq": seq + 1}
 
     def submit(self, token, seq, now=None):
         """Persist submission idempotently using the same per-session sequence."""

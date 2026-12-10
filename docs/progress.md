@@ -42,8 +42,10 @@ Updated: 2026-12-10
 - Added `exam/limits.py` for global connection, in-flight request, pre-login per-IP, and post-login per-session caps.
 - Integrated the shared limits with the threaded server; overload responses use BUSY with a retry hint.
 - Added `tests/test_limits.py`, including the 40-clients-from-one-IP case.
-- Added `docs/phase4.md`; asyncio server and SQLite group-commit writer remain to be built.
-- **Checks:** 23 unit tests passed on Windows; threaded server crash/recovery check passed with Windows process termination.
+- Added end-to-end threaded-server BUSY tests for the global and pre-login IP limits.
+- Added `Store.save_answers_batch()` for one-transaction save batches with per-request validation errors.
+- Added `docs/phase4.md`; asyncio writer and server remain to be built.
+- **Checks:** 27 unit tests passed on Windows; threaded server crash/recovery check passed with Windows process termination.
 
 ## Linux operator preparation
 
