@@ -35,7 +35,7 @@ Keep durable storage, idempotency, resume, both required server models, E1/E2/E3
 - Phase 1: proposal and protocol complete; commits pushed to GitHub.
 - Phase 2: storage, sessions, and metrics implemented; Windows logic tests passed.
 - Phase 3: threaded server, smoke client, and crash/restart script implemented; Ubuntu kill-9 evidence remains pending.
-- Phase 4: shared connection/request limits are integrated into the threaded server; TCP BUSY behavior is tested; batch-save transaction support is ready. Asyncio writer/server work remains.
+- Phase 4: shared limits, batch-save transaction, bounded asyncio writer, and asyncio server are implemented; 34 Windows logic tests pass. Ubuntu validation and model comparison remain.
 - Linux helpers: environment sanity, before/after capture, and temporary loopback profile wrappers are prepared; run them on Ubuntu before using their output as evidence.
 - A Docker Compose lab bundle is prepared for a no-clone, one-command Ubuntu workflow; container behavior is not yet validated on the friend's machine.
-- Next: run Linux sanity and Phase 3 recovery checks, then implement SQLite group commit and the asyncio server.
+- Next: run Linux sanity and crash/recovery checks, then validate parity and begin the load generator/experiment sequence.

@@ -38,7 +38,7 @@ class ThreadedServerLimitTests(unittest.TestCase):
     def _start_server(self, limits):
         self.server = ExamTCPServer(
             host="127.0.0.1", port=0, db_path=self.db_path,
-            metrics_path=None, limits=limits,
+            metrics_path=None, limits=limits, header_timeout_seconds=0.1,
         )
         self.server_thread = threading.Thread(target=self.server.serve_forever)
         self.server_thread.start()
@@ -86,6 +86,14 @@ class ThreadedServerLimitTests(unittest.TestCase):
         self.assertGreater(response["retry_after"], 0)
         self.assertEqual(response["reason"], "prelogin_ip_limit")
         first.close()
+
+    def test_partial_frame_hits_absolute_header_timeout(self):
+        port = self._start_server(Limits())
+        client = self._connect(port)
+        client.sendall(b"\x00\x00")
+        response = self._read_message(client)
+        self.assertEqual(response["type"], "ERROR")
+        self.assertEqual(response["code"], "READ_TIMEOUT")
 
 
 if __name__ == "__main__":
