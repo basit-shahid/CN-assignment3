@@ -52,6 +52,28 @@ class StoreAndSessionTests(unittest.TestCase):
         self.assertEqual(rows[0]["answer"], "new")
         self.assertEqual(rows[0]["seq"], 2)
 
+    def test_batch_saves_share_transaction_and_keep_per_item_errors(self):
+        results = self.store.save_answers_batch([
+            {"token": self.token, "seq": 1, "qid": "q1",
+             "answer": "saved", "now": 1001},
+            {"token": self.token, "seq": 3, "qid": "q2",
+             "answer": "out of order", "now": 1002},
+        ])
+        self.assertEqual(results[0]["duplicate"], False)
+        self.assertIsInstance(results[1], SequenceError)
+        self.assertEqual(self.store.get_session(self.token)["next_seq"], 2)
+        self.assertEqual([row["qid"] for row in self.store.load_answers(self.token)],
+                         ["q1"])
+
+    def test_batch_accepts_sequential_saves_for_one_session(self):
+        results = self.store.save_answers_batch([
+            {"token": self.token, "seq": 1, "qid": "q1", "answer": "a", "now": 1001},
+            {"token": self.token, "seq": 2, "qid": "q2", "answer": "b", "now": 1002},
+        ])
+        self.assertTrue(all(isinstance(result, dict) for result in results))
+        self.assertEqual(self.store.get_session(self.token)["next_seq"], 3)
+        self.assertEqual(len(self.store.load_answers(self.token)), 2)
+
     def test_recovery_after_database_reopen(self):
         self.sessions.save(self.token, 1, "q1", {"choice": "B"}, now=1001)
         self.store.close()

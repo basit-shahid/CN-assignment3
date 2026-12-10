@@ -15,16 +15,21 @@ Phase 4 is in progress. Its goal is to add bounded admission and V3 asyncio whil
 
 The defaults are initial values, not measured Ubuntu capacity. Tune them from host limits and experiment results.
 
-The threaded server now uses `Limits`, so V1 and V3 can use one shared policy. It returns BUSY when global or pre-login admission is full and when a resumed session already has its allowed concurrent connections.
+The threaded server now uses `Limits`, so V1 and V3 can use one shared policy. It returns BUSY when global or pre-login admission is full and when a resumed session already has its allowed concurrent connections. TCP-level tests check BUSY responses for the global and pre-login IP caps.
+
+## Step 2 completed: batch storage transaction
+
+`Store.save_answers_batch(items)` validates a group of save requests and applies the valid requests under one SQLite transaction. It uses a savepoint for each request, so a bad sequence in one item can return that item's error without discarding other valid saves. The method commits once after processing the batch. `save_answer(...)` now delegates to a one-item batch, preserving the existing threaded-server behavior.
+
+This is the storage primitive the asyncio writer thread will use. It must resolve request futures only after this method returns successfully, because return happens after the shared commit.
+
+The Windows unit suite currently passes 27 tests, including limit admission, TCP BUSY responses, sequential multi-save batches, and per-item batch errors. These are logic checks; no Ubuntu measurement has been made.
 
 ## Next Phase 4 steps
 
-1. Run limit unit tests, including 40+ clients from one IP, and check slot release on disconnect.
-2. Inspect and test BUSY responses in the threaded server.
-3. Refactor `Store` to support multiple save requests in one database transaction.
-4. Build a bounded queue and dedicated writer thread for asyncio. Collect requests for a short group-commit window, commit the batch, and only then resolve each request's future so its handler can send ACK.
-5. Implement `exam/server_async.py` using asyncio streams and the same protocol, `SessionManager`, `Store`, `Limits`, and metrics.
-6. Run identical protocol smoke behavior against threaded and asyncio versions.
+1. Build a bounded queue and dedicated writer thread for asyncio. Collect requests for a short group-commit window, commit the batch, and only then resolve each request's future so its handler can send ACK.
+2. Implement `exam/server_async.py` using asyncio streams and the same protocol, `SessionManager`, `Store`, `Limits`, and metrics.
+3. Run identical protocol smoke behavior against threaded and asyncio versions.
 
 Do not run SQLite writes or commits directly in the asyncio event loop. The writer thread must signal completion back to the event loop safely.
 

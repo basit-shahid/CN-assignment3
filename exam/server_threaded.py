@@ -110,6 +110,8 @@ class ExamTCPServer:
                             "retry_after": self.limits.retry_after,
                             "reason": reason,
                         })
+                    except OSError:
+                        pass
                     finally:
                         client_socket.close()
                     continue
