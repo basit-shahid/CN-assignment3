@@ -1,6 +1,14 @@
 # Project Progress
 
-Updated: 2026-12-10
+Updated: 2026-12-11
+
+## Overall completion estimate
+
+**Estimated project completion: 35% (35/100).** This is a planning estimate based on the full assignment deliverables, not a grade. The shared protocol and durable core, both required server models, basic Windows logic checks, and Linux operator preparation are in place. The remaining work is substantial because the realistic load generator, Ubuntu validation and experiments, captured transport evidence, security tests, analysis, final report, and demo/viva preparation are not complete yet.
+
+- **Implementation foundation:** about 70% complete (Phases 0-4 are implemented; Linux validation is still pending).
+- **Evidence, experiments, and submission:** about 10% complete (no Ubuntu performance runs or captured transport evidence yet).
+- **Next major milestone:** validate the current setup on Ubuntu, then build the load generator and start the required experiments.
 
 ## Phase 0 — Repository and environment setup
 
@@ -48,6 +56,13 @@ Updated: 2026-12-10
 - Added `exam/server_async.py` using asyncio streams and the shared protocol/session/store/limits/metrics.
 - Added absolute incomplete-frame timeouts to both server models and expanded the Docker smoke workflow to run both.
 - **Checks:** 34 unit tests passed on Windows, including asyncio end-to-end, slow partial-frame behavior, and writer shutdown draining. Ubuntu checks and performance evidence remain pending.
+
+## Phase 5 — Load generator (started)
+
+- Added `loadgen/async_client.py`, a reusable asynchronous TCP client that connects, sends the shared length-prefixed JSON frames, decodes responses with `FrameDecoder`, and closes cleanly.
+- This is the single-client building block only. Workload behavior, multiple concurrent students, arrival rates, reconnects, and load-generator CPU recording remain to be implemented.
+- Added a 5-second connection/response timeout and `loadgen/async_smoke.py` for one complete LOGIN, GET_PAPER, SAVE, HEARTBEAT, and SUBMIT flow.
+- **Windows logic check:** The async smoke flow passed against both V1 threaded and V3 asyncio servers; both returned the expected messages and final submit ACK. This was a one-client behavior check, not a performance measurement.
 
 ## Linux operator preparation
 
