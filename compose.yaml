@@ -1,0 +1,19 @@
+services:
+  linuxlab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # A private network namespace with loopback only; no host networking.
+    network_mode: none
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./results:/workspace/results
+      - ./logs:/workspace/logs

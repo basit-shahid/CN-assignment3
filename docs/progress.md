@@ -52,6 +52,7 @@ Updated: 2026-12-10
 - Added `labnet/with_profile.sh` for temporary campus/broadband/mobile-like loopback profiles with cleanup.
 - Added `docs/linux-runbook.md` with commands and safety/evidence instructions.
 - **Pending:** Bash syntax checks and all actual Linux runs must be performed on the Ubuntu test machine. No Linux measurements have been collected here.
+- Added a Docker Compose bundle (`Dockerfile`, `compose.yaml`, `run_linux_container.sh`) so the operator can use GitHub Download ZIP and one command instead of cloning and setting up Python manually. The bundle is isolated with `network_mode: none`; its first image build needs internet, and its Linux behavior still needs Ubuntu validation.
 
 ## Repository and commits
 
