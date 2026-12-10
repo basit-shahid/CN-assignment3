@@ -19,6 +19,7 @@ from .config import (
     READ_TIMEOUT_SECONDS,
 )
 from .metrics import Metrics
+from .limits import Limits
 from .protocol import FrameDecoder, ProtocolError, encode_message
 from .session import ExamClosed, SessionManager
 from .store import SequenceError, SessionClosed, SessionNotFound, Store, StoreError
@@ -53,6 +54,7 @@ class ExamTCPServer:
         exam_duration_seconds=EXAM_DURATION_SECONDS,
         paper=None,
         demo_password=DEMO_PASSWORD,
+        limits=None,
     ):
         self.host = host
         self.port = port
@@ -63,6 +65,7 @@ class ExamTCPServer:
         self.store = Store(db_path)
         self.sessions = SessionManager(self.store, exam_duration_seconds)
         self.metrics = Metrics()
+        self.limits = limits or Limits()
 
         self._stop_event = threading.Event()
         self._workers_lock = threading.Lock()
@@ -97,9 +100,22 @@ class ExamTCPServer:
                     raise
 
                 self.metrics.increment("connections_accepted")
+                client_ip = address[0]
+                lease, reason = self.limits.acquire(client_ip)
+                if lease is None:
+                    self.metrics.increment("connections_rejected")
+                    try:
+                        self._send(client_socket, {
+                            "type": "BUSY",
+                            "retry_after": self.limits.retry_after,
+                            "reason": reason,
+                        })
+                    finally:
+                        client_socket.close()
+                    continue
                 worker = threading.Thread(
                     target=self._handle_client,
-                    args=(client_socket, address),
+                    args=(client_socket, address, lease),
                     name="exam-client-{}:{}".format(*address[:2]),
                     daemon=True,
                 )
@@ -150,7 +166,7 @@ class ExamTCPServer:
                     # SO_KEEPALIVE still works if a platform rejects tuning.
                     pass
 
-    def _handle_client(self, client_socket, address):
+    def _handle_client(self, client_socket, address, lease):
         """Read framed requests and send one framed response per request."""
         decoder = FrameDecoder()
         session_token = None
@@ -177,14 +193,23 @@ class ExamTCPServer:
                 for message in messages:
                     started_at = time.perf_counter()
                     self.metrics.increment("requests_" + message["type"])
-                    try:
-                        response, new_token = self._handle_message(message, session_token)
-                        if new_token is not None:
-                            session_token = new_token
-                    except (ExamClosed, SessionClosed, SequenceError,
-                            SessionNotFound, StoreError, sqlite3.Error,
-                            ValueError, TypeError) as exc:
-                        response = self._error_response(exc)
+                    if not self.limits.try_begin_request():
+                        self.metrics.increment("requests_rejected_inflight")
+                        response = {"type": "BUSY",
+                                    "retry_after": self.limits.retry_after}
+                    else:
+                        try:
+                            response, new_token = self._handle_message(
+                                message, session_token, lease
+                            )
+                            if new_token is not None:
+                                session_token = new_token
+                        except (ExamClosed, SessionClosed, SequenceError,
+                                SessionNotFound, StoreError, sqlite3.Error,
+                                ValueError, TypeError) as exc:
+                            response = self._error_response(exc)
+                        finally:
+                            self.limits.end_request()
                     self.metrics.observe_latency(
                         "request", time.perf_counter() - started_at
                     )
@@ -196,6 +221,7 @@ class ExamTCPServer:
             self.metrics.increment("connection_errors")
         finally:
             self.metrics.increment("connections_closed")
+            lease.close()
             self.metrics.observe_latency(
                 "connection", time.perf_counter() - connected_at
             )
@@ -207,7 +233,7 @@ class ExamTCPServer:
                 self._workers.discard(threading.current_thread())
             print("Client disconnected: {}".format(address))
 
-    def _handle_message(self, message, session_token):
+    def _handle_message(self, message, session_token, lease):
         """Map one protocol request to shared session/storage operations."""
         message_type = message["type"]
 
@@ -222,6 +248,9 @@ class ExamTCPServer:
                 return ({"type": "ERROR", "code": "LOGIN_FAILED",
                          "msg": "invalid student ID or password"}, None)
             result = self.sessions.create(student_id)
+            if not lease.bind_session(result["token"]):
+                return ({"type": "BUSY",
+                         "retry_after": self.limits.retry_after}, None)
             return ({"type": "LOGIN_OK", **result}, result["token"])
 
         if message_type == "RESUME":
@@ -229,6 +258,9 @@ class ExamTCPServer:
             if not isinstance(token, str) or not token:
                 raise ValueError("token is required")
             result = self.sessions.resume(token)
+            if not lease.bind_session(token):
+                return ({"type": "BUSY",
+                         "retry_after": self.limits.retry_after}, None)
             return ({"type": "RESUME_OK", **result}, token)
 
         if message_type == "GET_PAPER":
