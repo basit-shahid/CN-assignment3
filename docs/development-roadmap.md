@@ -37,4 +37,5 @@ Keep durable storage, idempotency, resume, both required server models, E1/E2/E3
 - Phase 3: threaded server, smoke client, and crash/restart script implemented; Ubuntu kill-9 evidence remains pending.
 - Phase 4: shared connection/request limits and their tests are in place and integrated into the threaded server; asyncio writer/server work remains.
 - Linux helpers: environment sanity, before/after capture, and temporary loopback profile wrappers are prepared; run them on Ubuntu before using their output as evidence.
+- A Docker Compose lab bundle is prepared for a no-clone, one-command Ubuntu workflow; container behavior is not yet validated on the friend's machine.
 - Next: run Linux sanity and Phase 3 recovery checks, then implement SQLite group commit and the asyncio server.
