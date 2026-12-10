@@ -35,4 +35,6 @@ Keep durable storage, idempotency, resume, both required server models, E1/E2/E3
 - Phase 1: proposal and protocol complete; commits pushed to GitHub.
 - Phase 2: storage, sessions, and metrics implemented; Windows logic tests passed.
 - Phase 3: threaded server, smoke client, and crash/restart script implemented; Ubuntu kill-9 evidence remains pending.
-- Next: review Phase 3 behavior and commit/push it, then begin Phase 4 limits and asyncio server.
+- Phase 4: shared connection/request limits and their tests are in place and integrated into the threaded server; asyncio writer/server work remains.
+- Linux helpers: environment sanity, before/after capture, and temporary loopback profile wrappers are prepared; run them on Ubuntu before using their output as evidence.
+- Next: run Linux sanity and Phase 3 recovery checks, then implement SQLite group commit and the asyncio server.

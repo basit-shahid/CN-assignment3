@@ -37,6 +37,22 @@ Updated: 2026-12-10
 - **Checks:** 17 Windows unit tests passed; the smoke flow passed; Windows forced-process restart recovered the ACKed answer.
 - **Pending:** Run the crash/restart script on Ubuntu. Only its Linux SIGKILL run provides the required `kill -9` evidence.
 
+## Phase 4 — Limits and asyncio server (in progress)
+
+- Added `exam/limits.py` for global connection, in-flight request, pre-login per-IP, and post-login per-session caps.
+- Integrated the shared limits with the threaded server; overload responses use BUSY with a retry hint.
+- Added `tests/test_limits.py`, including the 40-clients-from-one-IP case.
+- Added `docs/phase4.md`; asyncio server and SQLite group-commit writer remain to be built.
+- **Checks:** 23 unit tests passed on Windows; threaded server crash/recovery check passed with Windows process termination.
+
+## Linux operator preparation
+
+- Added `experiments/linux_sanity.sh` to capture environment details and safely probe loopback netem.
+- Added `experiments/linux_capture.sh` for before/after socket, nstat, sockstat, sysctl, process, and optional pcap captures.
+- Added `labnet/with_profile.sh` for temporary campus/broadband/mobile-like loopback profiles with cleanup.
+- Added `docs/linux-runbook.md` with commands and safety/evidence instructions.
+- **Pending:** Bash syntax checks and all actual Linux runs must be performed on the Ubuntu test machine. No Linux measurements have been collected here.
+
 ## Repository and commits
 
 - The work through commit `1b20406` is pushed to GitHub `main`.
@@ -47,5 +63,5 @@ Updated: 2026-12-10
 
 1. When Ubuntu is available, fill in `docs/environment.md` with the requested system details.
 2. Run the Phase 3 crash/recovery script on Ubuntu and preserve its output as evidence.
-3. Begin Phase 4: NAT-aware limits and the asyncio server with a dedicated SQLite writer thread.
+3. Continue Phase 4: implement SQLite batch commits through a dedicated writer thread, then build the asyncio server.
 4. Continue the required Ubuntu experiments and transport captures before reporting performance conclusions.
