@@ -36,6 +36,7 @@ Keep durable storage, idempotency, resume, both required server models, E1/E2/E3
 - Phase 2: storage, sessions, and metrics implemented; Windows logic tests passed.
 - Phase 3: threaded server, smoke client, and crash/restart script implemented; Ubuntu kill-9 evidence remains pending.
 - Phase 4: shared limits, batch-save transaction, bounded asyncio writer, and asyncio server are implemented; 34 Windows logic tests pass. Ubuntu validation and model comparison remain.
+- Phase 5: load-generator implementation is in place: async students/cohorts, ramped arrivals, think time, source-IP binding, disconnect/resume with backoff, deadline spike, slow pre-login holds, per-client latency CSVs, multi-process launcher, and guarded Linux child-CPU reporting. The full 36-test Windows suite and small launcher runs pass; Ubuntu validation remains pending.
 - Linux helpers: environment sanity, before/after capture, and temporary loopback profile wrappers are prepared; run them on Ubuntu before using their output as evidence.
 - A Docker Compose lab bundle is prepared for a no-clone, one-command Ubuntu workflow; container behavior is not yet validated on the friend's machine.
-- Next: run Linux sanity and crash/recovery checks, then validate parity and begin the load generator/experiment sequence.
+- Next: pull and validate Phase 5 on Ubuntu, run the 200-client smoke checks and confirm CPU/source-IP capture, then begin the experiment sequence.

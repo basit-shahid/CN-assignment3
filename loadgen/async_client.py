@@ -16,10 +16,12 @@ class AsyncExamClient:
         self.pending = []
 
     @classmethod
-    async def connect(cls, host="127.0.0.1", port=9000, timeout=5.0):
+    async def connect(cls, host="127.0.0.1", port=9000, timeout=5.0,
+                      local_addr=None):
         """Open a TCP connection without blocking other asyncio clients."""
         reader, writer = await asyncio.wait_for(
-            asyncio.open_connection(host, port), timeout=timeout
+            asyncio.open_connection(host, port, local_addr=local_addr),
+            timeout=timeout,
         )
         return cls(reader, writer, timeout=timeout)
 

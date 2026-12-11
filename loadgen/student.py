@@ -41,14 +41,18 @@ async def _timed_request(client, message, student_id, rows):
 
 
 async def resume_with_backoff(
-    host, port, token, rng, max_attempts=4, base_delay=0.1, max_delay=2.0
+    host, port, token, rng, max_attempts=4, base_delay=0.1, max_delay=2.0,
+    source_ip=None,
 ):
     """Reconnect and resume, backing off after network errors or BUSY replies."""
     last_error = None
     for attempt in range(1, max_attempts + 1):
         client = None
         try:
-            client = await AsyncExamClient.connect(host, port)
+            local_addr = (source_ip, 0) if source_ip else None
+            client = await AsyncExamClient.connect(
+                host, port, local_addr=local_addr
+            )
             response = await client.request({"type": "RESUME", "token": token})
             if response.get("type") == "RESUME_OK":
                 return client, response, attempt
@@ -81,7 +85,8 @@ async def resume_with_backoff(
 async def run_student(
     host, port, student_id, password, duration, save_interval, heartbeat_interval,
     disconnect_after_saves=0, disconnect_probability=0.0, seed=1,
-    max_reconnects=1, latency_rows=None,
+    max_reconnects=1, latency_rows=None, think_time=0.0, source_ip=None,
+    submit_at=None, slow_client_probability=0.0, slow_client_delay=0.0,
 ):
     """Login, fetch the paper, periodically save and heartbeat, then submit."""
     if duration < 0 or save_interval <= 0 or heartbeat_interval <= 0:
@@ -92,13 +97,22 @@ async def run_student(
         raise ValueError("disconnect_probability must be between 0 and 1")
     if max_reconnects < 0:
         raise ValueError("max_reconnects must be nonnegative")
+    if think_time < 0:
+        raise ValueError("think_time must be nonnegative")
+    if not 0.0 <= slow_client_probability <= 1.0:
+        raise ValueError("slow_client_probability must be between 0 and 1")
+    if slow_client_delay < 0:
+        raise ValueError("slow_client_delay must be nonnegative")
 
     if latency_rows is None:
         latency_rows = []
     rng = random.Random(seed)
     connect_started = time.perf_counter()
     try:
-        client = await AsyncExamClient.connect(host, port)
+        local_addr = (source_ip, 0) if source_ip else None
+        client = await AsyncExamClient.connect(
+            host, port, local_addr=local_addr
+        )
         connect_result = "CONNECTED"
     except Exception as exc:
         _record_latency(latency_rows, student_id, "CONNECT", None,
@@ -107,6 +121,15 @@ async def run_student(
     _record_latency(latency_rows, student_id, "CONNECT", None,
                     connect_started, connect_result)
     try:
+        is_slow_client = rng.random() < slow_client_probability
+        actual_slow_delay = (
+            rng.uniform(0, slow_client_delay)
+            if is_slow_client and slow_client_delay else 0.0
+        )
+        if actual_slow_delay:
+            # Hold an accepted but unauthenticated connection briefly before
+            # the first application frame arrives.
+            await asyncio.sleep(actual_slow_delay)
         login = await _timed_request(client, {
             "type": "LOGIN", "student_id": student_id, "password": password
         }, student_id, latency_rows)
@@ -124,8 +147,11 @@ async def run_student(
             raise RuntimeError("server returned an empty paper")
 
         loop = asyncio.get_running_loop()
+        actual_think_time = rng.uniform(0, think_time) if think_time else 0.0
+        if actual_think_time:
+            await asyncio.sleep(actual_think_time)
         started = loop.time()
-        end_at = started + duration
+        end_at = submit_at if submit_at is not None else started + duration
         next_save = started + save_interval
         next_heartbeat = started + heartbeat_interval
         sequence = 1
@@ -172,7 +198,7 @@ async def run_student(
                     resume_started = time.perf_counter()
                     try:
                         client, resumed, attempts = await resume_with_backoff(
-                            host, port, token, rng
+                            host, port, token, rng, source_ip=source_ip
                         )
                         resume_result = resumed.get("type", "UNKNOWN")
                     except Exception as exc:
@@ -212,6 +238,10 @@ async def run_student(
 
         return {
             "student_id": student_id,
+            "source_ip": source_ip,
+            "think_time_seconds": round(actual_think_time, 3),
+            "slow_client": is_slow_client,
+            "slow_start_delay_seconds": round(actual_slow_delay, 3),
             "paper_question_count": len(questions),
             "saves": saves,
             "heartbeats": heartbeats,
@@ -238,12 +268,22 @@ def main():
     parser.add_argument("--disconnect-probability", type=float, default=0.0)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--max-reconnects", type=int, default=1)
+    parser.add_argument("--think-time", type=float, default=0.0,
+                        help="maximum seeded random pause after fetching the paper")
+    parser.add_argument("--source-ip",
+                        help="local source IP address to bind this client's socket")
+    parser.add_argument("--slow-client-probability", type=float, default=0.0)
+    parser.add_argument("--slow-client-delay", type=float, default=1.0,
+                        help="maximum pre-login connection hold in seconds")
     args = parser.parse_args()
     result = asyncio.run(run_student(
         args.host, args.port, args.student_id, args.password,
         args.duration, args.save_interval, args.heartbeat_interval,
         args.disconnect_after_saves, args.disconnect_probability, args.seed,
-        args.max_reconnects,
+        args.max_reconnects, think_time=args.think_time,
+        source_ip=args.source_ip,
+        slow_client_probability=args.slow_client_probability,
+        slow_client_delay=args.slow_client_delay,
     ))
     print(json.dumps(result, indent=2))
 

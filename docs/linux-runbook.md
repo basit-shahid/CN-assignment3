@@ -99,6 +99,32 @@ python -m loadgen.smoke_client
 
 The demonstration login uses student ID `student-001` and password `exam-demo`. The server binds to `127.0.0.1:9000`. The smoke client should show LOGIN_OK, three paper questions, SAVE ACK, heartbeat ACK, and final SUBMIT ACK. Stop the server with Ctrl+C. This password is a demo placeholder, not production authentication.
 
+### Phase 5 load-generator smoke check
+
+Start one server in a terminal, then run the launcher in another terminal. Begin with a small count before trying 200 clients.
+
+Threaded server:
+
+```bash
+python -m exam.server_threaded --host 127.0.0.1 --port 9000
+```
+
+Async server:
+
+```bash
+python -m exam.server_async --host 127.0.0.1 --port 9001
+```
+
+Run a 200-client logic/load-generator smoke check against one server at a time:
+
+```bash
+python -m loadgen.launcher --host 127.0.0.1 --port 9000 --total-clients 200 --processes 1 --concurrency-per-process 200 --duration 30 --save-interval 5 --heartbeat-interval 10 --ramp-seconds 10 --source-ips 127.0.0.2,127.0.0.3,127.0.0.4,127.0.0.5 --latency-dir logs/phase5_threaded
+```
+
+Change the port to `9001` to check the asyncio server. The launcher prints its measured child-process CPU seconds and average percent of one CPU core on Linux; it also prints each worker's result and latency CSV path. Preserve the complete terminal output and `logs/phase5_*` files. The 127/8 source addresses are loopback aliases; confirm they bind on this host before a large run, for example with `ip route get 127.0.0.1 from 127.0.0.2`. If binding fails, record the error and use the machine's configured loopback addresses rather than inventing a result.
+
+These initial checks validate workload behavior and generator capacity. They are not E1-E8 experiment results. For reported results, use the experiment scripts, record each configuration and seed, collect server and load-generator CPU, and complete at least five repetitions.
+
 ## 6. Run the Phase 3 crash/restart check
 
 Run from the repository root:
@@ -156,7 +182,7 @@ The `labnet/with_profile.sh` wrapper can run one loopback command using a planne
 bash labnet/with_profile.sh campus -- python -m loadgen.smoke_client
 ```
 
-It only operates on loopback, refuses to replace a non-default root qdisc, and removes its qdisc on exit. A single loopback profile affects all local client/server traffic equally; it cannot create heterogeneous per-client paths. IP aliases, per-group profiles, sysctl tuning, Docker/Mininet, and isolated security lab setup are still pending. Do not guess commands or run an attack.
+It only operates on loopback, refuses to replace a non-default root qdisc, and removes its qdisc on exit. A single loopback profile affects all local client/server traffic equally; it cannot create heterogeneous per-client paths. The load generator accepts `--source-ips` for client source binding; confirm the aliases work on this Ubuntu host before scaling. Per-group profiles, sysctl tuning, Docker/Mininet validation, and isolated security lab setup are still pending. Do not guess commands or run an attack.
 
 Capture before/after snapshots around a command with:
 

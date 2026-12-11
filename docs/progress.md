@@ -4,11 +4,11 @@ Updated: 2026-12-11
 
 ## Overall completion estimate
 
-**Estimated project completion: 40% (40/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both required server models, Linux operator preparation, and the load generator's client/session/cohort/ramp/reconnect foundations are in place. The estimate remains below halfway because important load-generator features, Ubuntu validation, performance experiments, captured transport evidence, security tests, analytical results, the final report, and demo/viva preparation are still outstanding.
+**Estimated project completion: 45% (45/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both required server models, Linux operator preparation, and the load generator's main workload features are implemented. The estimate remains below halfway because Ubuntu validation, performance experiments, captured transport evidence, security tests, analytical results, the final report, and demo/viva preparation are still outstanding.
 
-- **Implementation foundation:** about 80% complete (Phases 0-4 implementation and most basic Phase 5 workload behavior are in place; latency logs, multi-process launching, and load-generator CPU capture remain).
+- **Implementation foundation:** about 90% complete (Phases 0-4 implementation and Phase 5 load-generator features are in place; cross-platform/Linux validation remains).
 - **Evidence, experiments, and submission:** about 10% complete (Windows logic checks exist, but no Ubuntu performance runs or captured transport evidence have been collected).
-- **Next major milestone:** finish the load-generator instrumentation, validate the project on Ubuntu, then begin the required measured experiments.
+- **Next major milestone:** validate Phase 5 on Ubuntu, including measured load-generator CPU, source-IP binding, and the 200-client smoke run; then begin the required experiments.
 
 ## Phase 0 — Repository and environment setup
 
@@ -57,7 +57,7 @@ Updated: 2026-12-11
 - Added absolute incomplete-frame timeouts to both server models and expanded the Docker smoke workflow to run both.
 - **Checks:** 34 unit tests passed on Windows, including asyncio end-to-end, slow partial-frame behavior, and writer shutdown draining. Ubuntu checks and performance evidence remain pending.
 
-## Phase 5 — Load generator (started)
+## Phase 5 — Load generator (implementation complete; Ubuntu validation pending)
 
 - Added `loadgen/async_client.py`, a reusable asynchronous TCP client that connects, sends the shared length-prefixed JSON frames, decodes responses with `FrameDecoder`, and closes cleanly.
 - Added a 5-second connection/response timeout and `loadgen/async_smoke.py` for one complete LOGIN, GET_PAPER, SAVE, HEARTBEAT, and SUBMIT flow.
@@ -71,10 +71,17 @@ Updated: 2026-12-11
 - Added an optional deterministic disconnect/reconnect in `loadgen/student.py`; after the chosen number of acknowledged saves, the client reconnects with its session token, resumes, and continues from the server's `next_seq`.
 - **Windows logic check:** One student on each server model disconnected after its first save, resumed with `q1` recovered and the expected next sequence, completed 3 saves, and received the final submit ACK. This is behavior validation only, not a performance measurement.
 - Added a configurable per-save disconnect probability, deterministic seeds, a reconnect cap, and exponential retry backoff with jitter for connection errors or BUSY responses. Cohort output reports resume and reconnect-attempt totals.
-- **Windows logic check:** With probability 1.0 and seed 77, eight clients each resumed once and completed successfully against both server models. The successful reconnect path was exercised; retrying a temporarily unavailable server/BUSY response still needs a targeted check.
+- **Windows logic check:** With probability 1.0 and seed 77, eight clients each resumed once and completed successfully against both server models. `tests/test_loadgen.py` also checks retry behavior after BUSY and a temporary connection error; an end-to-end server outage retry run remains pending.
 - Added per-operation client timing records and CSV output in `loadgen/cohort.py`; rows include run ID, student, operation, sequence, response type, and latency in milliseconds. CSV writing happens after the cohort finishes.
 - **Windows logic check:** Four-client cohorts against each server wrote valid CSVs with 36 threaded-server rows and 32 asyncio-server rows; the counts differ because scheduled heartbeat timing is affected by execution timing. This is logic validation only, not performance evidence.
-- **Remaining:** Multi-process launching and load-generator CPU capture. Retry-on-BUSY/outage still needs a targeted check.
+- Added `loadgen/launcher.py` to split clients across multiple Python worker processes, assign unique student prefixes and global ramp positions, and give each worker a separate latency CSV.
+- **Windows logic check:** Four clients split across two worker processes completed successfully against both server models; each worker returned exit code 0 and wrote its own CSV. This is behavior validation only, not a performance measurement.
+- Added guarded load-generator CPU reporting with Linux `resource.RUSAGE_CHILDREN` child user+system CPU time and a clear unsupported-platform result on Windows.
+- Added local source-IP binding for loopback aliases, seeded randomized think time, a shared deadline submission spike, and a configurable pre-login hold-open behavior for slow clients.
+- Added `tests/test_loadgen.py`; it checks retry after BUSY responses and a temporary connection error.
+- **Windows checks:** All 36 unit tests pass. A two-process cohort using two loopback source IPs, think time, slow pre-login holds, and a shared submission deadline completed against both server models. Windows reports CPU measurement as unavailable, as expected.
+- **Pending Ubuntu validation:** Confirm `resource` CPU capture, source-IP binding, the full launcher, and a 200-client smoke run on Ubuntu. No performance claim may use the Windows runs.
+- **Scope note:** The slow-client option holds an accepted connection before LOGIN. Partial-frame slow-client measurements belong to the isolated Phase 8 security lab.
 
 ## Linux operator preparation
 
@@ -87,13 +94,13 @@ Updated: 2026-12-11
 
 ## Repository and commits
 
-- The work through commit `1b20406` is pushed to GitHub `main`.
+- Earlier project work is pushed to GitHub `main`; the current Phase 5 implementation and documentation updates are local and still need a commit/push.
 - `AI_USAGE.md` was removed at the student's request in commit `1b20406`.
 - Performance results and transport evidence have not yet been collected; Windows runs so far were logic/recovery checks only.
 
 ## Next steps
 
-1. When Ubuntu is available, fill in `docs/environment.md` with the requested system details.
-2. Run the Phase 3 crash/recovery script on Ubuntu and preserve its output as evidence.
-3. Continue Phase 4: implement SQLite batch commits through a dedicated writer thread, then build the asyncio server.
-4. Continue the required Ubuntu experiments and transport captures before reporting performance conclusions.
+1. Commit and push the current Phase 5 implementation so the Ubuntu operator can pull it.
+2. On Ubuntu, fill in `docs/environment.md`, run the 36-test suite, and perform the Phase 3 SIGKILL recovery check.
+3. Run the documented 200-client smoke check against both server models; preserve the launcher CPU report and worker latency CSVs.
+4. Start the required Ubuntu experiments and transport captures; do not report Windows timings as performance results.
