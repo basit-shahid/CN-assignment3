@@ -130,18 +130,74 @@ These initial checks validate workload behavior and generator capacity. They are
 Run from the repository root:
 
 ```bash
-python -m experiments.phase3_crash_recovery
+python -m experiments.phase3_crash_recovery --model both
 ```
 
 The script launches a local server on a selected loopback port, logs in, saves an answer, waits for the ACK, force-kills the process, restarts it using the same SQLite database, and tries RESUME. A successful result reports that the acknowledged question and next sequence were recovered.
 
 On Linux the script sends SIGKILL (equivalent to `kill -9`). Preserve the complete output and commit ID in the experiment notes. The Windows process-kill result does not count as Linux crash evidence. This test uses one local machine and does not simulate disk-device failure.
 
-The script keeps its SQLite database in `results/phase3-crash-recovery.sqlite3` and its log in `logs/phase3-crash-recovery.log`. These generated artifacts are ignored by Git. Copy or archive them to the agreed evidence location before cleaning anything.
+Run with `--model both` to check the threaded and asyncio implementations. Each model gets a timestamped SQLite database under `results/crash-recovery/<model>/<run-id>/` and a server log under `logs/`. These generated artifacts are ignored by Git. Preserve the printed result and copy the complete evidence directory/log to the agreed evidence location before cleaning anything.
 
 ## 7. Evidence to capture for every performance experiment
 
-The experiment harness is still being developed. Do not claim an experiment was run just because a plan exists. Once the matching script is present, capture:
+The comparison harness starts a fresh server and SQLite database for each repetition, staggers student arrivals, runs login/paper/save/submit traffic, and stores per-request JSONL plus summaries under ignored `results/raw/`. Summaries include overall and per-operation latency percentiles, throughput, server and load-generator CPU time, and sampled peak RSS. From the repository root, run:
+
+```bash
+python3 -m experiments.load_measure --models threaded async \
+  --clients 100 500 1000 2000 --ramp-seconds 1 --saves 3 \
+  --save-interval 1 --source-ip-count 64 --max-inflight 2000 --repetitions 5 \
+  --output results/raw/E1-concurrency
+```
+
+`--max-inflight` is the load generator's cap on active simulated clients; it is not the server's request limit. Begin with 10 and 50 clients as a pilot. Increase only while the host and load generator remain below saturation. The harness reports request latency percentiles and throughput, along with server process CPU time. This is a single-host loopback comparison; record that clients and server share the machine. A one-repetition pilot is calibration, not a reported experiment. For a login burst, use a short arrival ramp such as `--ramp-seconds 1` and retain it as a separate configuration. Keep ramp duration consistent across both models within a comparison.
+
+Use separate output directories for separate experiments so runs are not overwritten. Example configurations:
+
+```bash
+# 2,000 login burst over 10 seconds (E2):
+python3 -m experiments.load_measure --clients 2000 --ramp-seconds 10 \
+  --workload login-only --source-ip-count 64 --max-inflight 2000 \
+  --repetitions 5 --output results/raw/E2-burst-10s
+
+# Repeat with a 60-second arrival ramp (separate configuration):
+python3 -m experiments.load_measure --clients 2000 --ramp-seconds 60 \
+  --workload login-only --source-ip-count 64 --max-inflight 2000 \
+  --repetitions 5 --output results/raw/E2-burst-60s
+
+# Final save and submit close to each session's deadline (E3):
+python3 -m experiments.load_measure --clients 50 100 --ramp-seconds 10 \
+  --exam-duration-seconds 15 --submit-before-deadline 3 --heartbeat-interval 5 \
+  --repetitions 5 \
+  --source-ip-count 16 --output results/raw/E3-deadline
+
+# Disconnect and resume after acknowledged saves (E5):
+python3 -m experiments.load_measure --clients 100 500 --ramp-seconds 10 \
+  --save-interval 0.2 --disconnect-rate 0.1 --source-ip-count 16 \
+  --max-inflight 600 --repetitions 5 \
+  --output results/raw/E5-reconnect
+```
+
+`--source-ip-count` binds simulated clients across loopback aliases in 127/8 so the 64-connection pre-login per-IP cap does not reject an otherwise valid high-client comparison. It is source-IP diversity in one host namespace, not a real NAT or campus network. The 15-second exam duration is an accelerated workload setting. State it in the report; it is not a two-hour wall-clock exam. In deadline mode, each student sends periodic HEARTBEATs while waiting, then when three seconds remain sends one final SAVE and SUBMIT. Arrival ramp and session timers mean these are near-deadline events per session rather than one globally synchronized cutoff. The E5 workload closes connections after acknowledged saves, reconnects with RESUME, and checks that the ACKed question and next sequence are present. Combine it with the crash/restart check; it does not simulate a lost ACK during a network partition.
+
+For a run that needs socket and packet evidence, wrap the workload in the capture helper. Keep its capture directory separate from the harness output directory:
+
+```bash
+bash experiments/linux_capture.sh results/raw/E1/capture -- \
+  python3 -m experiments.load_measure --models threaded async \
+  --clients 10 50 100 --repetitions 5 --output results/raw/E1/load
+```
+
+The output is raw evidence, not final statistical analysis. Preserve `index.json`, every `summary.json`, `requests.jsonl`, `server.log`, the commit ID, machine details, exact command, and load-generator CPU observation. Each repetition uses a different deterministic arrival-jitter seed; both server models use the same seed for that repetition. For each reported configuration use at least five repetitions and calculate means and 95% confidence intervals. The default synthetic workload issues three saves per student; it does not model human answer writing or a routed network.
+
+Aggregate repetition-level means and 95% Student-t intervals with:
+
+```bash
+python3 -m experiments.analyze_load results/raw/load/index.json \
+  --output results/processed/load-summary.json
+```
+
+Capture the following alongside each experiment:
 
 - Experiment name/configuration, commit ID, date/time, seed, repetition number, and exact command.
 - Client count and arrival schedule, autosave interval, reconnect rate, network profile, backlog, and relevant server options.
@@ -211,10 +267,8 @@ Send or commit:
 - Any errors, deviations, missing tools, or cleanup issues.
 - Confirmation that all temporary qdisc settings were removed.
 
-## Current readiness
+## Current readiness and completed runs
 
-- Environment sanity check: ready to run.
-- Unit tests: ready to run.
-- Threaded server smoke client: ready to run.
-- Phase 3 crash/restart: ready to run; Linux SIGKILL result is required.
-- E1–E8 experiment harness, netem profiles, capture helper, and isolated security lab: not all implemented yet. Wait for the relevant scripts before collecting those results.
+E1–E5 and both Linux SIGKILL crash-recovery checks have been run on the Ubuntu host. See `docs/linux-results.md` and the tracked summaries in `results/processed/`. Raw run artifacts are under git-ignored `results/raw/`.
+
+The remaining E6 network emulation and packet-level transport evidence require a host with `CAP_NET_ADMIN` and capture privileges. E7 security testing requires the isolated lab and ethics conditions. Do not report those as completed. Re-run the unit suite in a normal shell to confirm clean process termination; its last run printed 34 passing tests but hung afterward.

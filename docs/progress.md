@@ -4,11 +4,11 @@ Updated: 2026-12-11
 
 ## Overall completion estimate
 
-**Estimated project completion: 45% (45/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both required server models, Linux operator preparation, and the load generator's main workload features are implemented. The estimate remains below halfway because Ubuntu validation, performance experiments, captured transport evidence, security tests, analytical results, the final report, and demo/viva preparation are still outstanding.
+**Estimated project completion: 55% (55/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both server models, Phase 5 load generator, Ubuntu E1–E5 measurements, and Linux SIGKILL recovery checks are now in place. E6/E7, packet-level transport evidence, six analytical calculations, final report, reproducibility review, and demo/viva preparation remain.
 
-- **Implementation foundation:** about 90% complete (Phases 0-4 implementation and Phase 5 load-generator features are in place; cross-platform/Linux validation remains).
-- **Evidence, experiments, and submission:** about 10% complete (Windows logic checks exist, but no Ubuntu performance runs or captured transport evidence have been collected).
-- **Next major milestone:** validate Phase 5 on Ubuntu, including measured load-generator CPU, source-IP binding, and the 200-client smoke run; then begin the required experiments.
+- **Implementation foundation:** about 95% complete (Phases 0–5 and the E1–E5 harnesses are implemented; a clean final Ubuntu suite run remains).
+- **Evidence, experiments, and submission:** about 45% complete (E1–E5 and crash recovery have Ubuntu measurements; packet-level evidence and E6/E7 are outstanding).
+- **Next major milestone:** archive the raw E1–E5 evidence, rerun the complete test suite cleanly on Ubuntu, and arrange a privileged isolated lab for remaining transport/security work.
 
 ## Phase 0 — Repository and environment setup
 
@@ -16,7 +16,7 @@ Updated: 2026-12-11
 - Added the project folders, `.gitignore`, `.gitattributes`, starter README, and shared configuration.
 - Created a Windows Python virtual environment using Python 3.13.3.
 - Added `docs/environment.md` for the Ubuntu machine results.
-- **Pending:** Ubuntu sanity-check commands and machine details; the test machine was not available yet.
+- **Checks:** Ubuntu 24.04.5 environment details are recorded. The managed host blocks privileged qdisc and packet-capture operations.
 
 ## Phase 1 — Proposal and protocol
 
@@ -33,7 +33,7 @@ Updated: 2026-12-11
 - Implemented thread-safe counters, latency buckets, and periodic CSV output in `exam/metrics.py`.
 - Added `tests/test_store_session.py` and `docs/phase2.md`.
 - **Checks:** The full suite passed with 17 tests on Windows.
-- **Pending:** Verify acknowledged-save durability with the required Ubuntu crash test.
+- **Checks:** The Linux SIGKILL recovery run recovered the ACKed answer and next sequence for both server models.
 
 ## Phase 3 — Thread-per-connection server
 
@@ -43,9 +43,9 @@ Updated: 2026-12-11
 - Added `experiments/phase3_crash_recovery.py` to ACK a save, force-stop the server, restart it with the same database, and check RESUME recovery.
 - Added `docs/phase3.md`; ignored generated logs and SQLite WAL sidecars.
 - **Checks:** 17 Windows unit tests passed; the smoke flow passed; Windows forced-process restart recovered the ACKed answer.
-- **Pending:** Run the crash/restart script on Ubuntu. Only its Linux SIGKILL run provides the required `kill -9` evidence.
+- **Checks:** Linux SIGKILL recovery passed for threaded and asyncio servers; see `docs/phase3.md`.
 
-## Phase 4 — Limits and asyncio server (in progress)
+## Phase 4 — Limits and asyncio server
 
 - Added `exam/limits.py` for global connection, in-flight request, pre-login per-IP, and post-login per-session caps.
 - Integrated the shared limits with the threaded server; overload responses use BUSY with a retry hint.
@@ -55,9 +55,9 @@ Updated: 2026-12-11
 - Added `exam/async_writer.py` with a bounded queue, short batch window, and future delivery only after batch commit.
 - Added `exam/server_async.py` using asyncio streams and the shared protocol/session/store/limits/metrics.
 - Added absolute incomplete-frame timeouts to both server models and expanded the Docker smoke workflow to run both.
-- **Checks:** 34 unit tests passed on Windows, including asyncio end-to-end, slow partial-frame behavior, and writer shutdown draining. Ubuntu checks and performance evidence remain pending.
+- **Checks:** Windows logic tests passed. The Ubuntu run reported 34 tests `OK` but did not exit cleanly; rerun after merge and record the final process exit status.
 
-## Phase 5 — Load generator (implementation complete; Ubuntu validation pending)
+## Phase 5 — Load generator
 
 - Added `loadgen/async_client.py`, a reusable asynchronous TCP client that connects, sends the shared length-prefixed JSON frames, decodes responses with `FrameDecoder`, and closes cleanly.
 - Added a 5-second connection/response timeout and `loadgen/async_smoke.py` for one complete LOGIN, GET_PAPER, SAVE, HEARTBEAT, and SUBMIT flow.
@@ -80,8 +80,18 @@ Updated: 2026-12-11
 - Added local source-IP binding for loopback aliases, seeded randomized think time, a shared deadline submission spike, and a configurable pre-login hold-open behavior for slow clients.
 - Added `tests/test_loadgen.py`; it checks retry after BUSY responses and a temporary connection error.
 - **Windows checks:** All 36 unit tests pass. A two-process cohort using two loopback source IPs, think time, slow pre-login holds, and a shared submission deadline completed against both server models. Windows reports CPU measurement as unavailable, as expected.
-- **Pending Ubuntu validation:** Confirm `resource` CPU capture, source-IP binding, the full launcher, and a 200-client smoke run on Ubuntu. No performance claim may use the Windows runs.
+- **Ubuntu checks:** E1–E5 runs exercised the Linux load harness with source-IP aliases and recorded load-generator CPU. All performance values are from Ubuntu, not Windows.
 - **Scope note:** The slow-client option holds an accepted connection before LOGIN. Partial-frame slow-client measurements belong to the isolated Phase 8 security lab.
+
+## Ubuntu experiments
+
+- E1 compared threaded and asyncio servers at 100, 500, 1,000, and 2,000 clients, with five repetitions per configuration. The configured 512 in-flight request cap limited successes at 1,000 and 2,000; report this as admission behavior, not unconstrained capacity.
+- E2 ran 2,000 login-only clients over 10-second and 60-second ramps, with five repetitions per server model; all clients succeeded.
+- E3 ran accelerated 15-second sessions and near-deadline saves/submits; these were per-session deadlines, not one globally synchronized two-hour exam.
+- E4 compared persistent connections with reconnect/RESUME cycles and measured TIME_WAIT. `tcp_fin_timeout` remained 60 seconds, so its tuning effect is unknown.
+- E5 ran 100/500 clients with 10% post-ACK disconnects and RESUME checks; all sessions completed.
+- Processed summaries are tracked in `results/processed/` and detailed raw logs/run indexes are git-ignored under `results/raw/`. Archive the raw data separately for D3.
+- E6 heterogenous network profiles, E7 isolated security tests, packet-level transport captures, analytical calculations, and report/demo materials remain.
 
 ## Linux operator preparation
 
@@ -89,18 +99,18 @@ Updated: 2026-12-11
 - Added `experiments/linux_capture.sh` for before/after socket, nstat, sockstat, sysctl, process, and optional pcap captures.
 - Added `labnet/with_profile.sh` for temporary campus/broadband/mobile-like loopback profiles with cleanup.
 - Added `docs/linux-runbook.md` with commands and safety/evidence instructions.
-- **Pending:** Bash syntax checks and all actual Linux runs must be performed on the Ubuntu test machine. No Linux measurements have been collected here.
+- **Checks:** Ubuntu sanity and Bash syntax checks were recorded by the operator. Privileged qdisc and pcap steps remain unavailable on that managed host.
 - Added a Docker Compose bundle (`Dockerfile`, `compose.yaml`, `run_linux_container.sh`) so the operator can use GitHub Download ZIP and one command instead of cloning and setting up Python manually. The bundle is isolated with `network_mode: none`; its first image build needs internet, and its Linux behavior still needs Ubuntu validation.
 
 ## Repository and commits
 
-- Earlier project work is pushed to GitHub `main`; the current Phase 5 implementation and documentation updates are local and still need a commit/push.
+- Linux measurement harness and processed E1–E5 results have been reviewed and merged into `main`.
 - `AI_USAGE.md` was removed at the student's request in commit `1b20406`.
-- Performance results and transport evidence have not yet been collected; Windows runs so far were logic/recovery checks only.
+- Raw E1–E5 logs and sanity captures are git-ignored and must be retained in the separate D3 evidence archive.
 
 ## Next steps
 
-1. Commit and push the current Phase 5 implementation so the Ubuntu operator can pull it.
-2. On Ubuntu, fill in `docs/environment.md`, run the 36-test suite, and perform the Phase 3 SIGKILL recovery check.
-3. Run the documented 200-client smoke check against both server models; preserve the launcher CPU report and worker latency CSVs.
-4. Start the required Ubuntu experiments and transport captures; do not report Windows timings as performance results.
+1. Archive the raw logs, JSONL request records, server logs, and sanity capture separately for D3.
+2. Rerun the merged 36-test suite on Ubuntu and confirm the process exits cleanly.
+3. Find a permitted host with `CAP_NET_ADMIN` and packet-capture privileges for E6 and the remaining transport items.
+4. Run E7 only in the isolated lab with the required ethics conditions; complete the six calculations, final report, and demo/viva materials.

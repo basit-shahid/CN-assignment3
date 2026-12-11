@@ -42,22 +42,22 @@ Run from the repository root:
 .\.venv\Scripts\python.exe -m experiments.phase3_crash_recovery
 ```
 
-The script chooses a local port, launches the threaded server with a database in `results/`, logs in, saves an answer, waits for its ACK, kills the process, restarts the server against the same database, then resumes the token and checks the saved question ID and next sequence.
+The script chooses a local port, launches the selected server with a fresh timestamped database under `results/crash-recovery/<model>/`, logs in, saves an answer, waits for its ACK, kills the process, restarts against the same database, then resumes the token and checks the saved question ID and next sequence. Use `--model both` on Ubuntu to check both implementations.
 
 On Windows this is a logic/recovery check using forced process termination. The output explicitly reports `linux_kill_9_evidence: False`. On Ubuntu the same script uses SIGKILL (`kill -9` behavior), and a passing Ubuntu run is the required crash-durability evidence. Preserve the output and server/database evidence required by the report; do not use Windows results as performance or Linux crash evidence.
 
 ## Current checks
 
-- The complete unittest suite passed: 17 tests.
-- The smoke client completed LOGIN, GET_PAPER, SAVE, HEARTBEAT, and SUBMIT on Windows.
-- The crash/restart script recovered the acknowledged answer on Windows; this is not the Ubuntu kill-9 proof.
+- 34 unit tests printed `OK`; the test process did not exit after the summary and was interrupted, so confirm clean termination on a normal host.
+- Threaded and asyncio crash/recovery runs both passed on Ubuntu using SIGKILL (`kill -9` behavior). The ACKed answer and next sequence were recovered. Evidence artifacts are in ignored `results/crash-recovery/<model>/<run-id>/` directories and logs under `logs/`.
+- Earlier Windows smoke and process-restart checks are logic checks only; Linux recovery evidence is the Ubuntu run above.
 
 ## Limits carried into later phases
 
-- The server does not yet enforce global connection or in-flight request caps. Phase 4 adds NAT-aware limits and BUSY behavior.
-- The read timeout limits inactivity between reads, but a client that slowly drips bytes can extend a frame indefinitely. Phase 4 will add stronger slow-client/header limits.
+- Shared global connection and in-flight request caps, per-IP/session limits, BUSY behavior, and absolute incomplete-frame timeouts are implemented in Phase 4.
+- Slow-client security behavior still needs the isolated-lab assessment described in the proposal.
 - The demo password is intentionally not real authentication.
-- Windows measurements do not count. All performance and transport evidence must come from Ubuntu.
+- Windows measurements do not count. Linux performance and transport evidence is summarized in `docs/linux-results.md`; remaining transport experiments need a privileged Ubuntu host.
 
 ## Viva review
 

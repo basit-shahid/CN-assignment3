@@ -1,0 +1,140 @@
+{
+  "method": "Student-t 95% intervals over per-repetition means",
+  "requests_per_repetition": 200,
+  "tcp_fin_timeout_seconds": "60",
+  "groups": {
+    "threaded": {
+      "persistent": {
+        "connect_ms": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "resume_ms": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "heartbeat_ms": {
+          "mean": 0.14566644900605752,
+          "ci95_low": 0.09762511282415541,
+          "ci95_high": 0.1937077851879596,
+          "n": 5
+        },
+        "cycle_ms": {
+          "mean": 0.14566644900605752,
+          "ci95_low": 0.09762511282415541,
+          "ci95_high": 0.1937077851879596,
+          "n": 5
+        },
+        "time_wait_delta": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "n": 5
+        }
+      },
+      "reconnect-per-request": {
+        "connect_ms": {
+          "mean": 0.19060371600971848,
+          "ci95_low": 0.16789649181587724,
+          "ci95_high": 0.21331094020355973,
+          "n": 5
+        },
+        "resume_ms": {
+          "mean": 0.16928079700574017,
+          "ci95_low": 0.16419451538640814,
+          "ci95_high": 0.1743670786250722,
+          "n": 5
+        },
+        "heartbeat_ms": {
+          "mean": 0.13365386397981638,
+          "ci95_low": 0.1315250228167953,
+          "ci95_high": 0.13578270514283747,
+          "n": 5
+        },
+        "cycle_ms": {
+          "mean": 0.49353837699527503,
+          "ci95_low": 0.47291689657459607,
+          "ci95_high": 0.5141598574159539,
+          "n": 5
+        },
+        "time_wait_delta": {
+          "mean": 201.0,
+          "ci95_low": 201.0,
+          "ci95_high": 201.0,
+          "n": 5
+        }
+      }
+    },
+    "async": {
+      "persistent": {
+        "connect_ms": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "resume_ms": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "heartbeat_ms": {
+          "mean": 0.25286095399405895,
+          "ci95_low": 0.23250859642224897,
+          "ci95_high": 0.2732133115658689,
+          "n": 5
+        },
+        "cycle_ms": {
+          "mean": 0.25286095399405895,
+          "ci95_low": 0.23250859642224897,
+          "ci95_high": 0.2732133115658689,
+          "n": 5
+        },
+        "time_wait_delta": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "n": 5
+        }
+      },
+      "reconnect-per-request": {
+        "connect_ms": {
+          "mean": 0.1990838119691034,
+          "ci95_low": 0.16725092197326524,
+          "ci95_high": 0.23091670196494157,
+          "n": 5
+        },
+        "resume_ms": {
+          "mean": 0.309708579983635,
+          "ci95_low": 0.2640483168368956,
+          "ci95_high": 0.35536884313037437,
+          "n": 5
+        },
+        "heartbeat_ms": {
+          "mean": 0.2688109500495557,
+          "ci95_low": 0.23859212360944712,
+          "ci95_high": 0.2990297764896643,
+          "n": 5
+        },
+        "cycle_ms": {
+          "mean": 0.7776033420022941,
+          "ci95_low": 0.6718176976352002,
+          "ci95_high": 0.883388986369388,
+          "n": 5
+        },
+        "time_wait_delta": {
+          "mean": 201.2,
+          "ci95_low": 200.64479999999998,
+          "ci95_high": 201.7552,
+          "n": 5
+        }
+      }
+    }
+  },
+  "limitations": "Reconnect mode includes RESUME before HEARTBEAT to restore the session on each new TCP connection. No sysctl settings are changed."
+}

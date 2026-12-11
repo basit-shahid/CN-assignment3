@@ -68,4 +68,4 @@ Do not run host-level qdisc changes from this guide. The container lab applies e
 - Results still share the physical host's CPU, memory, disk, and kernel; they are not independent-machine exam-day capacity results.
 - `tc netem` may fail if the host kernel lacks the `sch_netem` qdisc. Record the failure and stop; do not switch to host networking or privileged mode to bypass it.
 - This setup is suitable for local development checks and a contained lab. Do not use it to send attack traffic to any external or campus system.
-- E1–E8 load scripts, per-client heterogeneous path setup, and the isolated security experiment harness are not all implemented yet. The `all` command runs only checks that currently exist.
+- The E1–E5 measured harness has run on the Ubuntu host and summaries are tracked in `results/processed/`. E6 heterogeneous path emulation and E7 security tests remain outstanding; this container workflow does not substitute for an approved isolated security lab or packet-level host evidence.
