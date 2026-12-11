@@ -4,11 +4,11 @@ Updated: 2026-12-11
 
 ## Overall completion estimate
 
-**Estimated project completion: 35% (35/100).** This is a planning estimate based on the full assignment deliverables, not a grade. The shared protocol and durable core, both required server models, basic Windows logic checks, and Linux operator preparation are in place. The remaining work is substantial because the realistic load generator, Ubuntu validation and experiments, captured transport evidence, security tests, analysis, final report, and demo/viva preparation are not complete yet.
+**Estimated project completion: 40% (40/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both required server models, Linux operator preparation, and the load generator's client/session/cohort/ramp/reconnect foundations are in place. The estimate remains below halfway because important load-generator features, Ubuntu validation, performance experiments, captured transport evidence, security tests, analytical results, the final report, and demo/viva preparation are still outstanding.
 
-- **Implementation foundation:** about 70% complete (Phases 0-4 are implemented; Linux validation is still pending).
-- **Evidence, experiments, and submission:** about 10% complete (no Ubuntu performance runs or captured transport evidence yet).
-- **Next major milestone:** validate the current setup on Ubuntu, then build the load generator and start the required experiments.
+- **Implementation foundation:** about 80% complete (Phases 0-4 implementation and most basic Phase 5 workload behavior are in place; latency logs, multi-process launching, and load-generator CPU capture remain).
+- **Evidence, experiments, and submission:** about 10% complete (Windows logic checks exist, but no Ubuntu performance runs or captured transport evidence have been collected).
+- **Next major milestone:** finish the load-generator instrumentation, validate the project on Ubuntu, then begin the required measured experiments.
 
 ## Phase 0 — Repository and environment setup
 
@@ -66,7 +66,15 @@ Updated: 2026-12-11
 - **Windows logic check:** A short one-second session passed against both server models, with 3 acknowledged saves, 2 heartbeats, and a final submit ACK. This is behavior validation only, not a performance measurement.
 - Added `loadgen/cohort.py` to run multiple student tasks concurrently with unique IDs and a configurable concurrency semaphore.
 - **Windows logic check:** A 10-student cohort completed with 10 successes and 0 failures against each server model. This is behavior validation only, not a performance measurement.
-- **Remaining:** Ramp/arrival scheduling, reconnect/resume, random disconnects, client latency logs, multi-process launching, and load-generator CPU capture.
+- Added a deterministic arrival ramp to `loadgen/cohort.py`; `--ramp-seconds` spreads student start times evenly over the requested window, while zero keeps immediate starts.
+- **Windows logic check:** A six-student cohort ramped over 0.5 seconds completed with 6 successes and 0 failures against each server model. This is behavior validation only, not a performance measurement.
+- Added an optional deterministic disconnect/reconnect in `loadgen/student.py`; after the chosen number of acknowledged saves, the client reconnects with its session token, resumes, and continues from the server's `next_seq`.
+- **Windows logic check:** One student on each server model disconnected after its first save, resumed with `q1` recovered and the expected next sequence, completed 3 saves, and received the final submit ACK. This is behavior validation only, not a performance measurement.
+- Added a configurable per-save disconnect probability, deterministic seeds, a reconnect cap, and exponential retry backoff with jitter for connection errors or BUSY responses. Cohort output reports resume and reconnect-attempt totals.
+- **Windows logic check:** With probability 1.0 and seed 77, eight clients each resumed once and completed successfully against both server models. The successful reconnect path was exercised; retrying a temporarily unavailable server/BUSY response still needs a targeted check.
+- Added per-operation client timing records and CSV output in `loadgen/cohort.py`; rows include run ID, student, operation, sequence, response type, and latency in milliseconds. CSV writing happens after the cohort finishes.
+- **Windows logic check:** Four-client cohorts against each server wrote valid CSVs with 36 threaded-server rows and 32 asyncio-server rows; the counts differ because scheduled heartbeat timing is affected by execution timing. This is logic validation only, not performance evidence.
+- **Remaining:** Multi-process launching and load-generator CPU capture. Retry-on-BUSY/outage still needs a targeted check.
 
 ## Linux operator preparation
 
