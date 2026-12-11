@@ -1,0 +1,173 @@
+{
+  "source": "results/raw/E2-burst-60s/index.json",
+  "method": "95% two-sided Student-t interval over repetition-level metrics; lower bound constrained to zero for nonnegative metrics",
+  "caution": "Intervals with fewer than five repetitions are pilot-only; intervals summarize one host and workload.",
+  "groups": [
+    {
+      "model": "async",
+      "clients": 2000,
+      "ramp_seconds": 60.0,
+      "saves_per_client": 3,
+      "max_inflight_clients": 2000,
+      "exam_duration_seconds": 7200,
+      "submit_before_deadline_seconds": 0,
+      "save_interval_seconds": 0,
+      "disconnect_rate": 0,
+      "source_ip_count": 64,
+      "workload": "login-only",
+      "repetitions": 5,
+      "successful_clients_mean": {
+        "mean": 2000.0,
+        "ci95_low": 2000.0,
+        "ci95_high": 2000.0,
+        "n": 5
+      },
+      "request_rate_per_second": {
+        "mean": 33.29615304752078,
+        "ci95_low": 33.282165655043,
+        "ci95_high": 33.31014043999856,
+        "n": 5
+      },
+      "server_cpu_seconds": {
+        "mean": 4.464,
+        "ci95_low": 4.430457464377302,
+        "ci95_high": 4.497542535622699,
+        "n": 5
+      },
+      "peak_server_rss_kb": {
+        "mean": 25083.2,
+        "ci95_low": 25052.307722067806,
+        "ci95_high": 25114.092277932195,
+        "n": 5
+      },
+      "peak_loadgen_rss_kb": {
+        "mean": 33378.4,
+        "ci95_low": 33359.29595604695,
+        "ci95_high": 33397.50404395305,
+        "n": 5
+      },
+      "loadgen_cpu_seconds": {
+        "mean": 3.8102023999999988,
+        "ci95_low": 3.746964755217836,
+        "ci95_high": 3.8734400447821615,
+        "n": 5
+      },
+      "loadgen_cpu_percent_of_one_core": {
+        "mean": 6.3432448582333825,
+        "ci95_low": 6.239017731029767,
+        "ci95_high": 6.447471985436998,
+        "n": 5
+      },
+      "latency_ms_mean": {
+        "mean": 4.521262946296702,
+        "ci95_low": 4.464390586893985,
+        "ci95_high": 4.578135305699418,
+        "n": 5
+      },
+      "latency_ms_p95": {
+        "mean": 7.551791200057778,
+        "ci95_low": 7.289450115971853,
+        "ci95_high": 7.814132284143703,
+        "n": 5
+      },
+      "latency_ms_p99": {
+        "mean": 12.32564320007441,
+        "ci95_low": 9.584458539747178,
+        "ci95_high": 15.066827860401641,
+        "n": 5
+      },
+      "operation_latency_ms_p95": {
+        "LOGIN": {
+          "mean": 7.551791200057778,
+          "ci95_low": 7.289450115971853,
+          "ci95_high": 7.814132284143703,
+          "n": 5
+        }
+      },
+      "at_least_five_repetitions": true
+    },
+    {
+      "model": "threaded",
+      "clients": 2000,
+      "ramp_seconds": 60.0,
+      "saves_per_client": 3,
+      "max_inflight_clients": 2000,
+      "exam_duration_seconds": 7200,
+      "submit_before_deadline_seconds": 0,
+      "save_interval_seconds": 0,
+      "disconnect_rate": 0,
+      "source_ip_count": 64,
+      "workload": "login-only",
+      "repetitions": 5,
+      "successful_clients_mean": {
+        "mean": 2000.0,
+        "ci95_low": 2000.0,
+        "ci95_high": 2000.0,
+        "n": 5
+      },
+      "request_rate_per_second": {
+        "mean": 33.2856338898612,
+        "ci95_low": 33.27170238180653,
+        "ci95_high": 33.29956539791588,
+        "n": 5
+      },
+      "server_cpu_seconds": {
+        "mean": 3.1919999999999997,
+        "ci95_low": 3.1623604307723605,
+        "ci95_high": 3.221639569227639,
+        "n": 5
+      },
+      "peak_server_rss_kb": {
+        "mean": 19928.8,
+        "ci95_low": 19862.23154315263,
+        "ci95_high": 19995.36845684737,
+        "n": 5
+      },
+      "peak_loadgen_rss_kb": {
+        "mean": 32958.4,
+        "ci95_low": 32330.217758404968,
+        "ci95_high": 33586.58224159503,
+        "n": 5
+      },
+      "loadgen_cpu_seconds": {
+        "mean": 4.055983599999999,
+        "ci95_low": 4.003023081380896,
+        "ci95_high": 4.108944118619103,
+        "n": 5
+      },
+      "loadgen_cpu_percent_of_one_core": {
+        "mean": 6.750291484656941,
+        "ci95_low": 6.663281234962252,
+        "ci95_high": 6.83730173435163,
+        "n": 5
+      },
+      "latency_ms_mean": {
+        "mean": 4.167777203803598,
+        "ci95_low": 3.957758073958063,
+        "ci95_high": 4.377796333649133,
+        "n": 5
+      },
+      "latency_ms_p95": {
+        "mean": 7.033258599949477,
+        "ci95_low": 6.853159267140179,
+        "ci95_high": 7.2133579327587745,
+        "n": 5
+      },
+      "latency_ms_p99": {
+        "mean": 12.358714200036047,
+        "ci95_low": 10.361113369003732,
+        "ci95_high": 14.356315031068362,
+        "n": 5
+      },
+      "operation_latency_ms_p95": {
+        "LOGIN": {
+          "mean": 7.033258599949477,
+          "ci95_low": 6.853159267140179,
+          "ci95_high": 7.2133579327587745,
+          "n": 5
+        }
+      },
+      "at_least_five_repetitions": true
+    }
+  ]
+}

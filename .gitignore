@@ -13,3 +13,5 @@ venv/
 *.pcapng
 logs/
 results/.phase3-crash-recovery/
+results/raw/
+results/crash-recovery/
