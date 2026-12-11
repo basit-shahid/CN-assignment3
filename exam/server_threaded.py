@@ -14,10 +14,13 @@ from pathlib import Path
 
 from .config import (
     HEADER_TIMEOUT_SECONDS,
-    HEARTBEAT_INTERVAL_SECONDS,
-    IDLE_TIMEOUT_SECONDS,
     LISTEN_BACKLOG,
     READ_TIMEOUT_SECONDS,
+    TCP_KEEPALIVE_DEFAULT,
+    TCP_KEEPALIVE_COUNT,
+    TCP_KEEPALIVE_IDLE_SECONDS,
+    TCP_KEEPALIVE_INTERVAL_SECONDS,
+    TCP_NODELAY_DEFAULT,
 )
 from .metrics import Metrics
 from .limits import Limits
@@ -57,6 +60,15 @@ class ExamTCPServer:
         demo_password=DEMO_PASSWORD,
         limits=None,
         header_timeout_seconds=HEADER_TIMEOUT_SECONDS,
+        listen_backlog=LISTEN_BACKLOG,
+        tcp_nodelay=TCP_NODELAY_DEFAULT,
+        tcp_keepalive=TCP_KEEPALIVE_DEFAULT,
+        send_buffer_bytes=None,
+        receive_buffer_bytes=None,
+        read_timeout_seconds=READ_TIMEOUT_SECONDS,
+        keepalive_idle_seconds=TCP_KEEPALIVE_IDLE_SECONDS,
+        keepalive_interval_seconds=TCP_KEEPALIVE_INTERVAL_SECONDS,
+        keepalive_count=TCP_KEEPALIVE_COUNT,
     ):
         self.host = host
         self.port = port
@@ -64,6 +76,24 @@ class ExamTCPServer:
         self.paper = PAPER if paper is None else paper
         self.demo_password = demo_password
         self.header_timeout_seconds = float(header_timeout_seconds)
+        if listen_backlog < 1:
+            raise ValueError("listen_backlog must be at least 1")
+        if send_buffer_bytes is not None and send_buffer_bytes < 1:
+            raise ValueError("send_buffer_bytes must be positive when set")
+        if receive_buffer_bytes is not None and receive_buffer_bytes < 1:
+            raise ValueError("receive_buffer_bytes must be positive when set")
+        if min(read_timeout_seconds, keepalive_idle_seconds,
+               keepalive_interval_seconds, keepalive_count) < 1:
+            raise ValueError("read timeout and keep-alive values must be positive")
+        self.listen_backlog = listen_backlog
+        self.tcp_nodelay = bool(tcp_nodelay)
+        self.tcp_keepalive = bool(tcp_keepalive)
+        self.send_buffer_bytes = send_buffer_bytes
+        self.receive_buffer_bytes = receive_buffer_bytes
+        self.read_timeout_seconds = read_timeout_seconds
+        self.keepalive_idle_seconds = keepalive_idle_seconds
+        self.keepalive_interval_seconds = keepalive_interval_seconds
+        self.keepalive_count = keepalive_count
 
         self.store = Store(db_path)
         self.sessions = SessionManager(self.store, exam_duration_seconds)
@@ -79,7 +109,7 @@ class ExamTCPServer:
         listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         listener.bind((self.host, self.port))
-        listener.listen(LISTEN_BACKLOG)
+        listener.listen(self.listen_backlog)
         return listener
 
     def serve_forever(self):
@@ -146,23 +176,32 @@ class ExamTCPServer:
             workers = list(self._workers)
         for worker in workers:
             if worker is not current:
-                worker.join(timeout=READ_TIMEOUT_SECONDS + 1)
+                worker.join(timeout=self.read_timeout_seconds + 1)
 
         self.metrics.stop_csv_writer()
         self.store.close()
 
     def _set_client_options(self, client_socket):
         """Apply bounded reads and guarded TCP options to one client socket."""
-        client_socket.settimeout(READ_TIMEOUT_SECONDS)
-        client_socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        client_socket.settimeout(self.read_timeout_seconds)
+        client_socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY,
+                                  int(self.tcp_nodelay))
+        client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE,
+                                  int(self.tcp_keepalive))
+        if self.send_buffer_bytes is not None:
+            client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF,
+                                     self.send_buffer_bytes)
+        if self.receive_buffer_bytes is not None:
+            client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF,
+                                     self.receive_buffer_bytes)
 
         # Names vary by OS and Python build, so only set supported options.
-        for option_name, value in (
-            ("TCP_KEEPIDLE", IDLE_TIMEOUT_SECONDS),
-            ("TCP_KEEPINTVL", HEARTBEAT_INTERVAL_SECONDS),
-            ("TCP_KEEPCNT", 3),
-        ):
+        keepalive_options = (
+            ("TCP_KEEPIDLE", self.keepalive_idle_seconds),
+            ("TCP_KEEPINTVL", self.keepalive_interval_seconds),
+            ("TCP_KEEPCNT", self.keepalive_count),
+        ) if self.tcp_keepalive else ()
+        for option_name, value in keepalive_options:
             option = getattr(socket, option_name, None)
             if option is not None:
                 try:
@@ -180,7 +219,7 @@ class ExamTCPServer:
             self._set_client_options(client_socket)
             frame_started_at = None
             while not self._stop_event.is_set():
-                read_timeout = READ_TIMEOUT_SECONDS
+                read_timeout = self.read_timeout_seconds
                 if decoder.pending_bytes:
                     remaining_frame_time = (
                         self.header_timeout_seconds
@@ -366,7 +405,30 @@ def main():
     parser.add_argument("--no-metrics", action="store_true")
     parser.add_argument("--exam-duration", type=float, default=EXAM_DURATION_SECONDS)
     parser.add_argument("--demo-password", default=DEMO_PASSWORD)
+    parser.add_argument("--backlog", type=int, default=LISTEN_BACKLOG,
+                        help="requested TCP listen backlog (default: %(default)s)")
+    parser.add_argument("--tcp-nodelay", choices=("on", "off"),
+                        default="on" if TCP_NODELAY_DEFAULT else "off")
+    parser.add_argument("--tcp-keepalive", choices=("on", "off"),
+                        default="on" if TCP_KEEPALIVE_DEFAULT else "off")
+    parser.add_argument("--send-buffer-bytes", type=int)
+    parser.add_argument("--receive-buffer-bytes", type=int)
+    parser.add_argument("--read-timeout-seconds", type=int,
+                        default=READ_TIMEOUT_SECONDS)
+    parser.add_argument("--keepalive-idle-seconds", type=int,
+                        default=TCP_KEEPALIVE_IDLE_SECONDS)
+    parser.add_argument("--keepalive-interval-seconds", type=int,
+                        default=TCP_KEEPALIVE_INTERVAL_SECONDS)
+    parser.add_argument("--keepalive-count", type=int, default=TCP_KEEPALIVE_COUNT)
     args = parser.parse_args()
+    if args.backlog < 1:
+        parser.error("--backlog must be at least 1")
+    if ((args.send_buffer_bytes is not None and args.send_buffer_bytes < 1)
+            or (args.receive_buffer_bytes is not None
+                and args.receive_buffer_bytes < 1)
+            or min(args.read_timeout_seconds, args.keepalive_idle_seconds,
+                   args.keepalive_interval_seconds, args.keepalive_count) < 1):
+        parser.error("timeouts, keep-alive values, and supplied buffers must be positive")
     server = ExamTCPServer(
         host=args.host,
         port=args.port,
@@ -374,6 +436,15 @@ def main():
         metrics_path=None if args.no_metrics else args.metrics_path,
         exam_duration_seconds=args.exam_duration,
         demo_password=args.demo_password,
+        listen_backlog=args.backlog,
+        tcp_nodelay=args.tcp_nodelay == "on",
+        tcp_keepalive=args.tcp_keepalive == "on",
+        send_buffer_bytes=args.send_buffer_bytes,
+        receive_buffer_bytes=args.receive_buffer_bytes,
+        read_timeout_seconds=args.read_timeout_seconds,
+        keepalive_idle_seconds=args.keepalive_idle_seconds,
+        keepalive_interval_seconds=args.keepalive_interval_seconds,
+        keepalive_count=args.keepalive_count,
     )
     try:
         server.serve_forever()

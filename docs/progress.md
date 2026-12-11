@@ -91,7 +91,7 @@ Updated: 2026-12-11
 - E4 compared persistent connections with reconnect/RESUME cycles and measured TIME_WAIT. `tcp_fin_timeout` remained 60 seconds, so its tuning effect is unknown.
 - E5 ran 100/500 clients with 10% post-ACK disconnects and RESUME checks; all sessions completed.
 - **Phase 6 status:** The main Ubuntu workload experiments E1, E2, E3, and E5 are recorded with five repetitions; the processed summaries and limitations are documented in `docs/linux-results.md`.
-- **Phase 7 status:** E4 connection reuse has a processed result. Added `experiments/analyze_fairness.py` for E6 per-client acknowledged-save counts and Jain's index, plus the input format and run instructions in `docs/phase7.md`. This helper is development-only until validated with Ubuntu cohort logs. Backlog/SYN captures, heartbeat/keep-alive comparison, packet evidence, E6 measurements, and other required Linux captures remain.
+- **Phase 7 status:** E4 connection reuse has a processed result. Added E6 namespace setup/cleanup, expected-client manifest generation, and Jain fairness analysis. Both servers and `experiments.load_measure` now expose matching backlog, NODELAY, keep-alive, socket-buffer, read-timeout, and keep-alive-timing controls. Added an isolated heartbeat/keep-alive probe and optional live queue/counter sampling. These development changes are pending Ubuntu validation; E6 and all new transport captures remain unmeasured.
 - Processed summaries are tracked in `results/processed/` and detailed raw logs/run indexes are git-ignored under `results/raw/`. Archive the raw data separately for D3.
 - E6 heterogenous network profiles, E7 isolated security tests, packet-level transport captures, analytical calculations, and report/demo materials remain.
 
