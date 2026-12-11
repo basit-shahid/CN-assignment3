@@ -168,6 +168,8 @@ def main():
     parser.add_argument("--repetitions", type=int, default=5)
     parser.add_argument("--output", type=Path, default=ROOT / "results" / "raw" / "E4")
     args = parser.parse_args()
+    if sys.platform != "linux":
+        parser.error("connection-reuse and TIME_WAIT measurements require Linux")
     if args.requests < 1 or args.repetitions < 2:
         parser.error("requests must be positive and repetitions at least two")
     results = []
