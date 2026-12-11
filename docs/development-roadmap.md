@@ -31,11 +31,8 @@ Keep durable storage, idempotency, resume, both required server models, E1/E2/E3
 
 ## Current status
 
-- Phase 0: complete for now; Ubuntu environment check is deferred.
-- Phase 1: proposal and protocol complete; commits pushed to GitHub.
-- Phase 2: storage, sessions, and metrics implemented; Windows logic tests passed.
-- Phase 3: threaded server, smoke client, and crash/restart script implemented; Ubuntu kill-9 evidence remains pending.
-- Phase 4: shared limits, batch-save transaction, bounded asyncio writer, and asyncio server are implemented; 34 Windows logic tests pass. Ubuntu validation and model comparison remain.
-- Linux helpers: environment sanity, before/after capture, and temporary loopback profile wrappers are prepared; run them on Ubuntu before using their output as evidence.
-- A Docker Compose lab bundle is prepared for a no-clone, one-command Ubuntu workflow; container behavior is not yet validated on the friend's machine.
-- Next: run Linux sanity and crash/recovery checks, then validate parity and begin the load generator/experiment sequence.
+- Phases 0–5 are implemented. Local loopback works on the Ubuntu 24.04.5 host, and E1–E5 repeated measurements plus threaded/async Linux SIGKILL recovery are complete.
+- The measured evidence is summarized in `docs/linux-results.md`; raw results are retained (git-ignored) in `results/raw/`.
+- Unit tests reported 34 passing but the runner needed interruption after its summary; compile and shell syntax checks passed.
+- E6 and packet-level transport evidence need a host with `CAP_NET_ADMIN`/capture privileges. E7 still requires the isolated lab and ethics conditions.
+- Analysis/reporting, proposal calculations, final reproducibility review, and viva/demo preparation remain.
