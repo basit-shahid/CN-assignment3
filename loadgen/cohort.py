@@ -45,7 +45,10 @@ async def run_cohort(
     host, port, count, max_concurrent, password,
     duration, save_interval, heartbeat_interval, ramp_seconds=0.0,
     disconnect_probability=0.0, seed=1, max_reconnects=1,
-    latency_csv="logs/client_latency.csv",
+    latency_csv="logs/client_latency.csv", student_prefix="cohort-student",
+    arrival_index_start=0, total_arrivals=None, think_time=0.0,
+    source_ips=None, deadline_spike=False, cohort_start_at=None,
+    slow_client_probability=0.0, slow_client_delay=1.0,
 ):
     """Start unique student sessions with a cap on simultaneous clients."""
     if count < 1 or max_concurrent < 1:
@@ -54,18 +57,38 @@ async def run_cohort(
         raise ValueError("ramp_seconds must be nonnegative")
     if not 0.0 <= disconnect_probability <= 1.0:
         raise ValueError("disconnect_probability must be between 0 and 1")
+    total_arrivals = count if total_arrivals is None else total_arrivals
+    if arrival_index_start < 0 or total_arrivals < count:
+        raise ValueError("invalid global arrival range")
+    if arrival_index_start + count > total_arrivals:
+        raise ValueError("global arrival range exceeds total_arrivals")
+    if think_time < 0:
+        raise ValueError("think_time must be nonnegative")
+    if not 0.0 <= slow_client_probability <= 1.0:
+        raise ValueError("slow_client_probability must be between 0 and 1")
+    if slow_client_delay < 0:
+        raise ValueError("slow_client_delay must be nonnegative")
+    source_ips = list(source_ips or [])
+    if any(not ip for ip in source_ips):
+        raise ValueError("source IP entries must be non-empty")
 
     semaphore = asyncio.Semaphore(max_concurrent)
-    cohort_started = asyncio.get_running_loop().time()
+    cohort_started = (asyncio.get_running_loop().time()
+                      if cohort_start_at is None else cohort_start_at)
+    shared_submit_at = (
+        cohort_started + ramp_seconds + duration if deadline_spike else None
+    )
 
     async def run_one(index):
-        student_id = "cohort-student-{:05d}".format(index)
-        if count > 1:
-            launch_offset = ramp_seconds * (index - 1) / (count - 1)
+        student_id = "{}-{:05d}".format(student_prefix, index)
+        global_index = arrival_index_start + index - 1
+        if total_arrivals > 1:
+            launch_offset = ramp_seconds * global_index / (total_arrivals - 1)
         else:
             launch_offset = 0.0
         wait_until = cohort_started + launch_offset
         await asyncio.sleep(max(0.0, wait_until - asyncio.get_running_loop().time()))
+        source_ip = source_ips[global_index % len(source_ips)] if source_ips else None
         async with semaphore:
             latency_rows = []
             try:
@@ -73,9 +96,14 @@ async def run_cohort(
                     host, port, student_id, password, duration,
                     save_interval, heartbeat_interval,
                     disconnect_probability=disconnect_probability,
-                    seed=seed + index,
+                    seed=seed + global_index + 1,
                     max_reconnects=max_reconnects,
                     latency_rows=latency_rows,
+                    think_time=think_time,
+                    source_ip=source_ip,
+                    submit_at=shared_submit_at,
+                    slow_client_probability=slow_client_probability,
+                    slow_client_delay=slow_client_delay,
                 )
             except Exception as exc:
                 return {
@@ -100,6 +128,13 @@ async def run_cohort(
         "ramp_seconds": ramp_seconds,
         "disconnect_probability": disconnect_probability,
         "seed": seed,
+        "think_time_max_seconds": think_time,
+        "source_ips": source_ips,
+        "deadline_spike": deadline_spike,
+        "slow_client_probability": slow_client_probability,
+        "slow_clients": sum(
+            1 for result in successes if result.get("slow_client")
+        ),
         "successful_students": count - len(failures),
         "failed_students": len(failures),
         "total_resumes": sum(result["resumes"] for result in successes),
@@ -127,12 +162,27 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--max-reconnects", type=int, default=1)
     parser.add_argument("--latency-csv", default="logs/client_latency.csv")
+    parser.add_argument("--student-prefix", default="cohort-student")
+    parser.add_argument("--arrival-index-start", type=int, default=0)
+    parser.add_argument("--total-arrivals", type=int)
+    parser.add_argument("--think-time", type=float, default=0.0)
+    parser.add_argument("--source-ips", default="",
+                        help="comma-separated local source IP addresses")
+    parser.add_argument("--deadline-spike", action="store_true",
+                        help="make all students submit at one shared deadline")
+    parser.add_argument("--cohort-start-at", type=float)
+    parser.add_argument("--slow-client-probability", type=float, default=0.0)
+    parser.add_argument("--slow-client-delay", type=float, default=1.0)
     args = parser.parse_args()
+    source_ips = [ip.strip() for ip in args.source_ips.split(",") if ip.strip()]
     result = asyncio.run(run_cohort(
         args.host, args.port, args.count, args.concurrency, args.password,
         args.duration, args.save_interval, args.heartbeat_interval,
         args.ramp_seconds, args.disconnect_probability, args.seed,
-        args.max_reconnects, args.latency_csv,
+        args.max_reconnects, args.latency_csv, args.student_prefix,
+        args.arrival_index_start, args.total_arrivals, args.think_time,
+        source_ips, args.deadline_spike, args.cohort_start_at,
+        args.slow_client_probability, args.slow_client_delay,
     ))
     print(json.dumps(result, indent=2))
 
