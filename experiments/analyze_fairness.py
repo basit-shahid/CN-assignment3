@@ -13,6 +13,15 @@ from collections import defaultdict
 from pathlib import Path
 
 
+def percentile(values, fraction):
+    """Return the nearest-rank percentile, or None for an empty list."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    index = max(0, math.ceil(fraction * len(ordered)) - 1)
+    return ordered[index]
+
+
 def jain_index(values):
     """Return Jain's fairness index, or None when every value is zero."""
     total = sum(values)
@@ -91,6 +100,7 @@ def summarize(manifest, records):
             "mean_save_ack_latency_ms": (
                 statistics.fmean(latencies) if latencies else None
             ),
+            "p95_save_ack_latency_ms": percentile(latencies, 0.95),
             "max_save_ack_latency_ms": max(latencies) if latencies else None,
         })
     groups = {}

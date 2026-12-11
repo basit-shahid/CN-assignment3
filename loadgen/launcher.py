@@ -26,6 +26,9 @@ def split_clients(total_clients, process_count):
 def build_worker_command(args, worker_index, client_count, first_arrival_index):
     """Build one child process command with a unique ID prefix and CSV file."""
     worker_name = "worker-{:02d}".format(worker_index)
+    student_prefix = args.student_prefix or worker_name
+    if args.student_prefix and args.processes > 1:
+        student_prefix = "{}-{}".format(student_prefix, worker_name)
     latency_csv = Path(args.latency_dir) / (worker_name + ".csv")
     command = [
         args.python, "-m", "loadgen.cohort",
@@ -46,7 +49,7 @@ def build_worker_command(args, worker_index, client_count, first_arrival_index):
         "--slow-client-delay", str(args.slow_client_delay),
         "--source-ips", args.source_ips,
         "--latency-csv", str(latency_csv),
-        "--student-prefix", worker_name,
+        "--student-prefix", student_prefix,
         "--arrival-index-start", str(first_arrival_index),
         "--total-arrivals", str(args.total_clients),
         "--cohort-start-at", str(args.cohort_start_at),
@@ -88,6 +91,8 @@ def main():
                         help="comma-separated local source IP aliases")
     parser.add_argument("--deadline-spike", action="store_true")
     parser.add_argument("--latency-dir", default="logs/phase5_workers")
+    parser.add_argument("--student-prefix",
+                        help="optional student ID prefix; multi-process workers add unique suffixes")
     parser.add_argument("--python", default=sys.executable)
     args = parser.parse_args()
     # Give every worker one common monotonic start point so the global ramp and

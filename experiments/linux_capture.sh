@@ -13,6 +13,8 @@ if [[ "${1:-}" == "--" ]]; then shift; fi
 mkdir -p "$OUT_DIR"
 IFACE="${CAPTURE_IFACE:-lo}"
 PCAP_PID=""
+SAMPLER_PID=""
+SAMPLE_INTERVAL="${CAPTURE_SAMPLE_INTERVAL:-0}"
 
 snapshot() {
     label="$1"
@@ -49,7 +51,40 @@ stop_capture() {
         PCAP_PID=""
     fi
 }
-trap stop_capture EXIT INT TERM
+
+sample_listen_state() {
+    while true; do
+        {
+            echo "Captured: $(date -Is)"
+            echo "Listening TCP queues (Recv-Q is pending accept queue; Send-Q is configured limit):"
+            ss -lnt
+            echo "SYN-RECV sockets:"
+            ss -nt state syn-recv
+            echo "TCP socket details and flow-control state:"
+            ss -ti
+            echo "TCP counters:"
+            nstat -az
+            echo "Socket memory summary:"
+            cat /proc/net/sockstat
+            echo
+        } >> "$OUT_DIR/live-network-samples.txt" 2>&1
+        sleep "$SAMPLE_INTERVAL"
+    done
+}
+
+stop_sampler() {
+    if [[ -n "$SAMPLER_PID" ]]; then
+        kill "$SAMPLER_PID" 2>/dev/null || true
+        wait "$SAMPLER_PID" 2>/dev/null || true
+        SAMPLER_PID=""
+    fi
+}
+
+cleanup() {
+    stop_sampler
+    stop_capture
+}
+trap cleanup EXIT INT TERM
 
 snapshot before
 if command -v tcpdump >/dev/null 2>&1; then
@@ -70,7 +105,17 @@ if [[ $# -gt 0 ]]; then
     printf 'Running command:' > "$OUT_DIR/workload.txt"
     printf ' %q' "$@" >> "$OUT_DIR/workload.txt"
     printf '\nStarted: %s\n' "$(date -Is)" >> "$OUT_DIR/workload.txt"
+    if [[ "$SAMPLE_INTERVAL" != "0" ]]; then
+        if ! [[ "$SAMPLE_INTERVAL" =~ ^[0-9]+([.][0-9]+)?$ ]] ||
+                ! awk "BEGIN { if ($SAMPLE_INTERVAL <= 0) exit 1 }"; then
+            echo "CAPTURE_SAMPLE_INTERVAL must be zero or a positive number of seconds." >&2
+            exit 2
+        fi
+        sample_listen_state &
+        SAMPLER_PID=$!
+    fi
     "$@" >> "$OUT_DIR/workload.txt" 2>&1 || command_status=$?
+    stop_sampler
 else
     echo "No workload command supplied; captured snapshots only." > "$OUT_DIR/workload.txt"
 fi

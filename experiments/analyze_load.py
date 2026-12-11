@@ -45,11 +45,22 @@ def main():
                run.get("submit_before_deadline_seconds", 0),
                run.get("save_interval_seconds", 0), run.get("disconnect_rate", 0),
                run.get("source_ip_count", 1), run.get("workload", "exam"),
-               run.get("heartbeat_interval_seconds", 5))
+               run.get("heartbeat_interval_seconds", 5),
+               run.get("listen_backlog", 128),
+               run.get("tcp_nodelay", True), run.get("tcp_keepalive", True),
+               run.get("send_buffer_bytes_requested"),
+               run.get("receive_buffer_bytes_requested"),
+               run.get("read_timeout_seconds", 10),
+               run.get("keepalive_idle_seconds", 60),
+               run.get("keepalive_interval_seconds", 15),
+               run.get("keepalive_count", 3))
         groups[key].append(run)
 
     summaries = []
-    for key, repetitions in sorted(groups.items()):
+    for key, repetitions in sorted(
+            groups.items(),
+            key=lambda item: tuple(-1 if value is None else value
+                                   for value in item[0])):
         def ci(path):
             values = []
             for run in repetitions:
@@ -74,6 +85,14 @@ def main():
             "source_ip_count": key[9],
             "workload": key[10],
             "heartbeat_interval_seconds": key[11],
+            "listen_backlog": key[12],
+            "tcp_nodelay": key[13], "tcp_keepalive": key[14],
+            "send_buffer_bytes_requested": key[15],
+            "receive_buffer_bytes_requested": key[16],
+            "read_timeout_seconds": key[17],
+            "keepalive_idle_seconds": key[18],
+            "keepalive_interval_seconds": key[19],
+            "keepalive_count": key[20],
             "repetitions": len(repetitions),
             "successful_clients_mean": ci(("successful_clients",)),
             "request_rate_per_second": ci(("request_rate_per_second",)),

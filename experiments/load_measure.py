@@ -21,6 +21,15 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from exam.config import (
+    LISTEN_BACKLOG,
+    READ_TIMEOUT_SECONDS,
+    TCP_KEEPALIVE_COUNT,
+    TCP_KEEPALIVE_IDLE_SECONDS,
+    TCP_KEEPALIVE_INTERVAL_SECONDS,
+    TCP_KEEPALIVE_DEFAULT,
+    TCP_NODELAY_DEFAULT,
+)
 from loadgen.async_client import AsyncExamClient
 
 try:
@@ -225,7 +234,11 @@ def sample_peak_rss(pids, stop, peaks):
 
 def run_one(model, clients, ramp_seconds, saves, max_inflight, rep, seed,
             exam_duration_seconds, submit_before_deadline, save_interval,
-            heartbeat_interval, disconnect_rate, source_ip_count, workload, out_dir):
+            heartbeat_interval, disconnect_rate, source_ip_count, workload,
+            backlog, tcp_nodelay, tcp_keepalive, send_buffer_bytes,
+            receive_buffer_bytes, read_timeout_seconds,
+            keepalive_idle_seconds, keepalive_interval_seconds,
+            keepalive_count, out_dir):
     port = free_port()
     run_dir = out_dir / model / "clients-{}".format(clients) / "rep-{}".format(rep)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -234,7 +247,18 @@ def run_one(model, clients, ramp_seconds, saves, max_inflight, rep, seed,
     command = [sys.executable, "-u", "-m", server_module, "--host", "127.0.0.1",
                "--port", str(port), "--db-path", str(run_dir / "exam.sqlite3"),
                "--exam-duration", str(exam_duration_seconds),
+               "--backlog", str(backlog),
+               "--tcp-nodelay", "on" if tcp_nodelay else "off",
+               "--tcp-keepalive", "on" if tcp_keepalive else "off",
+               "--read-timeout-seconds", str(read_timeout_seconds),
+               "--keepalive-idle-seconds", str(keepalive_idle_seconds),
+               "--keepalive-interval-seconds", str(keepalive_interval_seconds),
+               "--keepalive-count", str(keepalive_count),
                "--no-metrics"]
+    if send_buffer_bytes is not None:
+        command.extend(("--send-buffer-bytes", str(send_buffer_bytes)))
+    if receive_buffer_bytes is not None:
+        command.extend(("--receive-buffer-bytes", str(receive_buffer_bytes)))
     process = subprocess.Popen(command, cwd=ROOT, stdout=server_log,
                                stderr=subprocess.STDOUT, start_new_session=True)
     try:
@@ -266,6 +290,15 @@ def run_one(model, clients, ramp_seconds, saves, max_inflight, rep, seed,
                        "heartbeat_interval_seconds": heartbeat_interval,
                        "disconnect_rate": disconnect_rate,
                        "source_ip_count": source_ip_count,
+                       "listen_backlog": backlog,
+                       "tcp_nodelay": tcp_nodelay,
+                       "tcp_keepalive": tcp_keepalive,
+                       "send_buffer_bytes_requested": send_buffer_bytes,
+                       "receive_buffer_bytes_requested": receive_buffer_bytes,
+                       "read_timeout_seconds": read_timeout_seconds,
+                       "keepalive_idle_seconds": keepalive_idle_seconds,
+                       "keepalive_interval_seconds": keepalive_interval_seconds,
+                       "keepalive_count": keepalive_count,
                        "workload": workload,
                        "repetition": rep, "seed": seed, "server_cpu_seconds":
                        cpu_after - cpu_before if cpu_before is not None and cpu_after is not None else None,
@@ -329,6 +362,21 @@ def main():
                         help="spread loopback clients across 127.0.0.2+ aliases to avoid one-IP cap")
     parser.add_argument("--workload", choices=("exam", "login-only"), default="exam",
                         help="login-only is for E2 admission bursts; exam runs paper/save/submit")
+    parser.add_argument("--backlog", type=int, default=LISTEN_BACKLOG,
+                        help="requested server listen backlog for both models")
+    parser.add_argument("--tcp-nodelay", choices=("on", "off"),
+                        default="on" if TCP_NODELAY_DEFAULT else "off")
+    parser.add_argument("--tcp-keepalive", choices=("on", "off"),
+                        default="on" if TCP_KEEPALIVE_DEFAULT else "off")
+    parser.add_argument("--send-buffer-bytes", type=int)
+    parser.add_argument("--receive-buffer-bytes", type=int)
+    parser.add_argument("--read-timeout-seconds", type=int,
+                        default=READ_TIMEOUT_SECONDS)
+    parser.add_argument("--keepalive-idle-seconds", type=int,
+                        default=TCP_KEEPALIVE_IDLE_SECONDS)
+    parser.add_argument("--keepalive-interval-seconds", type=int,
+                        default=TCP_KEEPALIVE_INTERVAL_SECONDS)
+    parser.add_argument("--keepalive-count", type=int, default=TCP_KEEPALIVE_COUNT)
     parser.add_argument("--output", type=Path, default=ROOT / "results" / "raw" / "load")
     args = parser.parse_args()
     if sys.platform != "linux" or resource is None:
@@ -338,7 +386,12 @@ def main():
             or args.submit_before_deadline >= args.exam_duration_seconds
             or args.save_interval < 0 or args.heartbeat_interval <= 0
             or not 0 <= args.disconnect_rate <= 1
-            or not 1 <= args.source_ip_count <= 253):
+            or not 1 <= args.source_ip_count <= 253 or args.backlog < 1
+            or (args.send_buffer_bytes is not None and args.send_buffer_bytes < 1)
+            or (args.receive_buffer_bytes is not None
+                and args.receive_buffer_bytes < 1)
+            or min(args.read_timeout_seconds, args.keepalive_idle_seconds,
+                   args.keepalive_interval_seconds, args.keepalive_count) < 1):
         parser.error("clients/repetitions/duration must be positive; saves and deadline offset must be valid")
     all_results = []
     for clients in args.clients:
@@ -353,7 +406,15 @@ def main():
                                  args.submit_before_deadline, args.save_interval,
                                  args.heartbeat_interval, args.disconnect_rate,
                                  args.source_ip_count,
-                                 args.workload, args.output)
+                                 args.workload, args.backlog,
+                                 args.tcp_nodelay == "on",
+                                 args.tcp_keepalive == "on",
+                                 args.send_buffer_bytes,
+                                 args.receive_buffer_bytes,
+                                 args.read_timeout_seconds,
+                                 args.keepalive_idle_seconds,
+                                 args.keepalive_interval_seconds,
+                                 args.keepalive_count, args.output)
                 all_results.append(result)
                 print(json.dumps({k: v for k, v in result.items()
                                   if k != "failures"}), flush=True)
