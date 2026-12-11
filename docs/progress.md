@@ -90,6 +90,8 @@ Updated: 2026-12-11
 - E3 ran accelerated 15-second sessions and near-deadline saves/submits; these were per-session deadlines, not one globally synchronized two-hour exam.
 - E4 compared persistent connections with reconnect/RESUME cycles and measured TIME_WAIT. `tcp_fin_timeout` remained 60 seconds, so its tuning effect is unknown.
 - E5 ran 100/500 clients with 10% post-ACK disconnects and RESUME checks; all sessions completed.
+- **Phase 6 status:** The main Ubuntu workload experiments E1, E2, E3, and E5 are recorded with five repetitions; the processed summaries and limitations are documented in `docs/linux-results.md`.
+- **Phase 7 status:** E4 connection reuse has a processed result. Added `experiments/analyze_fairness.py` for E6 per-client acknowledged-save counts and Jain's index, plus the input format and run instructions in `docs/phase7.md`. This helper is development-only until validated with Ubuntu cohort logs. Backlog/SYN captures, heartbeat/keep-alive comparison, packet evidence, E6 measurements, and other required Linux captures remain.
 - Processed summaries are tracked in `results/processed/` and detailed raw logs/run indexes are git-ignored under `results/raw/`. Archive the raw data separately for D3.
 - E6 heterogenous network profiles, E7 isolated security tests, packet-level transport captures, analytical calculations, and report/demo materials remain.
 
@@ -112,5 +114,5 @@ Updated: 2026-12-11
 
 1. Archive the raw logs, JSONL request records, server logs, and sanity capture separately for D3.
 2. Rerun the merged 36-test suite on Ubuntu and confirm the process exits cleanly.
-3. Find a permitted host with `CAP_NET_ADMIN` and packet-capture privileges for E6 and the remaining transport items.
+3. When Ubuntu access is available, validate the E6 fairness helper with real cohort logs, then follow `docs/phase7.md` for E6 and the remaining transport captures.
 4. Run E7 only in the isolated lab with the required ethics conditions; complete the six calculations, final report, and demo/viva materials.
