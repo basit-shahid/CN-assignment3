@@ -147,7 +147,8 @@ python3 -m experiments.load_measure --clients 50 100 --ramp-seconds 10 \
 
 # Disconnect and resume after acknowledged saves (E5):
 python3 -m experiments.load_measure --clients 100 500 --ramp-seconds 10 \
-  --save-interval 0.2 --disconnect-rate 0.1 --source-ip-count 16 --repetitions 5 \
+  --save-interval 0.2 --disconnect-rate 0.1 --source-ip-count 16 \
+  --max-inflight 600 --repetitions 5 \
   --output results/raw/E5-reconnect
 ```
 

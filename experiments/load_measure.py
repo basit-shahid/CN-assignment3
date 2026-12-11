@@ -11,7 +11,6 @@ import json
 import math
 import os
 import random
-import resource
 import signal
 import socket
 import statistics
@@ -23,6 +22,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from loadgen.async_client import AsyncExamClient
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module; measurements require Linux.
+    resource = None
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -327,6 +331,8 @@ def main():
                         help="login-only is for E2 admission bursts; exam runs paper/save/submit")
     parser.add_argument("--output", type=Path, default=ROOT / "results" / "raw" / "load")
     args = parser.parse_args()
+    if sys.platform != "linux" or resource is None:
+        parser.error("load measurements must run on Linux; Windows is for logic checks only")
     if (min(args.clients) < 1 or args.saves < 0 or args.repetitions < 1
             or args.exam_duration_seconds <= 0 or args.submit_before_deadline < 0
             or args.submit_before_deadline >= args.exam_duration_seconds

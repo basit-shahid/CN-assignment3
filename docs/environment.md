@@ -13,7 +13,7 @@ Captured on **2026-12-11** from the Ubuntu host used for the Linux experiments. 
 - TCP settings: `somaxconn=4096`, `tcp_max_syn_backlog=512`, `tcp_syncookies=1`, `tcp_fin_timeout=60`, local port range `32768 60999`, congestion control `cubic`
 - Networking: local TCP bind/connect succeeded for the experiments. No sudo/CAP_NET_ADMIN; `tc` netem setup and privileged pcap capture were skipped without changing qdisc state.
 
-The complete last sanity capture is [final-run.txt](../results/raw/ubuntu-sanity/final-run.txt) (raw results are git-ignored). It includes the exact command output and the failed safe netem probe. That snapshot was taken after experiments, so `ss` and `nstat` counters are cumulative host counters, not per-experiment deltas.
+The complete last sanity capture was saved locally at `results/raw/ubuntu-sanity/final-run.txt`. Raw results are git-ignored, so this file is not included in the repository; preserve it in the separate D3 evidence archive. It includes the exact command output and the failed safe netem probe. That snapshot was taken after experiments, so `ss` and `nstat` counters are cumulative host counters, not per-experiment deltas.
 
 ## Validation completed
 
