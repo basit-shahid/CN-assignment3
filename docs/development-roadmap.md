@@ -4,14 +4,14 @@ This project is built in small phases. Finish and understand each phase before s
 
 | Phase | Work | Main result |
 |---|---|---|
-| 0. Setup | Git repository, folders, Python environment, shared config | Reproducible project skeleton. Ubuntu machine check is deferred until available. |
+| 0. Setup | Git repository, folders, Python environment, shared config | Reproducible project skeleton; Ubuntu environment details are recorded, with privileged checks unavailable on the managed host. |
 | 1. Proposal and protocol | Requirements, architecture, experiment plan, length-prefixed JSON framing | Approved design and tested frame encoder/decoder. |
 | 2. Durable core | SQLite storage, idempotent saves, recovery, sessions, resume, metrics | Shared correctness logic for both servers. |
 | 3. Threaded server | Thread-per-connection server, timeouts, keep-alive, crash/restart check | Required baseline server with durable ACK behavior. |
 | 4. Limits and asyncio server | NAT-aware limits; asyncio server with disk writes handled by a writer thread | Second required server model, using the same shared logic. |
-| 5. Load generator | Async clients, realistic exam behavior, reconnects, multiprocess load, client CPU capture | Repeatable workload generator. First Ubuntu smoke test. |
-| 6. Main experiments | Capture scripts; E1, E2, E3, and E5 | Concurrency, burst, deadline, and recovery evidence. |
-| 7. Transport experiments | E4, E6, and focused E8 runs | Captured transport behavior and heterogeneous-client results. |
+| 5. Load generator | Async clients, realistic exam behavior, reconnects, multiprocess load, client CPU capture | Repeatable workload generator exercised on Ubuntu for E1–E5. |
+| 6. Main experiments | Capture scripts; E1, E2, E3, and E5 | Ubuntu concurrency, burst, deadline, and recovery summaries; raw evidence still needs a separate D3 archive. |
+| 7. Transport experiments | E4, E6, and focused E8 runs | E4 connection-reuse/TIME_WAIT summary captured; E6 and remaining transport captures are pending. |
 | 8. Security tests | Isolated-lab SYN-flood and slow-client tests | Hardening evidence and measured side effects. |
 | 9. Analysis | Confidence intervals, fairness, plots, six analytical calculations | Measurements explained and compared with models. |
 | 10. Report and reproducibility | Final report, ethics/contribution material, `run_all.sh`, README review | Reproducible submission with limitations stated. |
@@ -31,12 +31,13 @@ Keep durable storage, idempotency, resume, both required server models, E1/E2/E3
 
 ## Current status
 
-- Phase 0: complete for now; Ubuntu environment check is deferred.
+- Phase 0: complete; Ubuntu 24.04.5 environment details are recorded. The managed host blocked privileged qdisc and packet-capture operations.
 - Phase 1: proposal and protocol complete; commits pushed to GitHub.
 - Phase 2: storage, sessions, and metrics implemented; Windows logic tests passed.
-- Phase 3: threaded server, smoke client, and crash/restart script implemented; Ubuntu kill-9 evidence remains pending.
-- Phase 4: shared limits, batch-save transaction, bounded asyncio writer, and asyncio server are implemented; 34 Windows logic tests pass. Ubuntu validation and model comparison remain.
-- Phase 5: load-generator implementation is in place: async students/cohorts, ramped arrivals, think time, source-IP binding, disconnect/resume with backoff, deadline spike, slow pre-login holds, per-client latency CSVs, multi-process launcher, and guarded Linux child-CPU reporting. The full 36-test Windows suite and small launcher runs pass; Ubuntu validation remains pending.
-- Linux helpers: environment sanity, before/after capture, and temporary loopback profile wrappers are prepared; run them on Ubuntu before using their output as evidence.
-- A Docker Compose lab bundle is prepared for a no-clone, one-command Ubuntu workflow; container behavior is not yet validated on the friend's machine.
-- Next: pull and validate Phase 5 on Ubuntu, run the 200-client smoke checks and confirm CPU/source-IP capture, then begin the experiment sequence.
+- Phase 3: threaded server, smoke client, and crash/restart script implemented; Linux SIGKILL recovery passed for both server models.
+- Phase 4: shared limits, batch-save transaction, bounded asyncio writer, and asyncio server are implemented. The friend's Ubuntu run printed 34 tests as passing but did not exit cleanly; rerun the merged 36-test suite and record its exit status.
+- Phase 5: load-generator implementation is in place: async students/cohorts, ramped arrivals, think time, source-IP binding, disconnect/resume with backoff, deadline spike, slow pre-login holds, per-client latency CSVs, multi-process launcher, and guarded Linux child-CPU reporting. All 36 Windows logic tests pass; E1–E5 were exercised on Ubuntu, with load-generator CPU and source-IP configuration recorded.
+- Ubuntu results: processed E1–E5 summaries are tracked in `results/processed/`. Detailed raw logs and run indexes are git-ignored under `results/raw/` and need a separate D3 archive. The results document limits and caveats, including the 512 in-flight cap at high concurrency and the accelerated, per-session E3 deadline.
+- Linux helpers: environment sanity, before/after capture, and temporary loopback profile wrappers are prepared. The managed Ubuntu host lacks the privileges needed for qdisc and packet capture, so the remaining transport evidence needs a permitted lab host.
+- A Docker Compose lab bundle is prepared for a no-clone, one-command Ubuntu workflow; its behavior on the friend's machine still needs validation.
+- Next: archive raw evidence for D3, rerun the merged full test suite cleanly on Ubuntu, then arrange an isolated privileged lab for E6, packet-level transport evidence, and E7 security tests. Complete the six analytical calculations and report/demo materials afterward.

@@ -33,16 +33,15 @@ The Windows unit suite currently passes 34 tests, including limit admission, TCP
 
 `exam/server_async.py` uses asyncio streams and the same protocol, session manager, store, limits, and metrics as V1. SQLite calls for LOGIN, RESUME, HEARTBEAT, and SUBMIT are moved to a worker thread with `asyncio.to_thread`; SAVE uses the group-commit writer. Both models now have an absolute incomplete-frame timeout and return a framed READ_TIMEOUT error for slow partial frames.
 
-The shared smoke flow in the Docker lab now runs both the threaded server on port 9000 and asyncio server on port 9001. The container bundle has not yet been built or run on Ubuntu.
+The shared smoke flow is implemented for both server models. Ubuntu unit suite execution reported 34 passing tests but did not terminate cleanly after the summary; re-run it in a normal shell. Both Linux server models passed crash/recovery, and measured comparisons are recorded in `docs/linux-results.md`.
 
 ### Remaining Phase 4 checks
 
-1. Run the same smoke behavior against both server models and review parity for errors, retry behavior, deadlines, and limits.
-2. Check shutdown while saves are queued; ensure queued futures resolve and committed answers remain recoverable.
-3. Run the shared tests and smoke clients on Ubuntu, then prepare concurrency comparisons for Phase 5/6.
+- Confirm a clean test-suite process exit on a normal Ubuntu shell.
+- Complete the final report's analysis of model parity, limits, and measured results.
 
 Do not run SQLite writes or commits directly in the asyncio event loop. The writer thread must signal completion back to the event loop safely.
 
 ## Windows logic checks versus Ubuntu testing
 
-Use Windows for unit and small behavior checks. Use Ubuntu for concurrency measurements, transport evidence, and Linux crash proof. The phase 3 crash script was tested with Windows process termination; only its Ubuntu SIGKILL run counts as `kill -9` evidence.
+Use Windows for unit and small behavior checks. Use Ubuntu for concurrency measurements, transport evidence, and Linux crash proof. The Linux SIGKILL recovery run for both server models is recorded in `docs/phase3.md`; Windows process termination remains logic evidence only.
