@@ -18,4 +18,38 @@ Develop and run logic checks on Windows if convenient. All performance measureme
 
 ## Setup
 
-Create a virtual environment with `python -m venv .venv`. The initial server and load generator use only Python's standard library.
+The server and load generator use only Python's standard library. From the
+repository root, create a virtual environment and install no third-party
+packages:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python --version
+```
+
+On Windows, use `.venv\Scripts\python.exe` for logic checks. Windows results
+are not performance or transport evidence.
+
+## Reproduction
+
+On the Ubuntu measurement machine, first follow `docs/linux-runbook.md` and
+record the environment and available privileges. The complete E1-E5/E4 and
+crash-recovery run is deliberately explicit because it takes time and produces
+raw logs:
+
+```bash
+bash run_all.sh full
+```
+
+The script requires an open-file limit of at least 4096 and writes a
+timestamped raw run under git-ignored `results/raw/`. Archive that directory
+separately for D3. It runs the unit suite and captures Linux state, but does
+not automatically run E6 or E7: E6 needs the isolated namespace setup, while
+E7 requires the signed ethics undertaking and isolated security lab. See
+`docs/phase7.md` and `docs/phase8-security.md` before those steps.
+
+Processed, reviewed summaries belong in `results/processed/` and are committed.
+See `docs/linux-results.md`, `docs/progress.md`, and `docs/report-outline.md`
+for the current evidence status and report structure. Do not describe planned
+or unvalidated experiments as completed.

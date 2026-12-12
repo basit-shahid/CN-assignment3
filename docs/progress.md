@@ -1,14 +1,14 @@
 # Project Progress
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 
 ## Overall completion estimate
 
-**Estimated project completion: 55% (55/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both server models, Phase 5 load generator, Ubuntu E1–E5 measurements, and Linux SIGKILL recovery checks are now in place. E6/E7, packet-level transport evidence, six analytical calculations, final report, reproducibility review, and demo/viva preparation remain.
+**Estimated project completion: 68% (68/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both server models, load generator, and Ubuntu E1–E5 measurements are in place. Development tooling and guides now cover the remaining security, analysis, report, reproduction, and viva work. The corresponding Ubuntu captures and validation, final data-backed calculations/report, and live demo remain; therefore the project is not submission-complete.
 
-- **Implementation foundation:** about 95% complete (Phases 0–5 and the E1–E5 harnesses are implemented; a clean final Ubuntu suite run remains).
-- **Evidence, experiments, and submission:** about 45% complete (E1–E5 and crash recovery have Ubuntu measurements; packet-level evidence and E6/E7 are outstanding).
-- **Next major milestone:** archive the raw E1–E5 evidence, rerun the complete test suite cleanly on Ubuntu, and arrange a privileged isolated lab for remaining transport/security work.
+- **Implementation foundation:** about 95% complete (Phases 0–5 and E1–E5 harnesses are implemented; a clean final Ubuntu suite run remains).
+- **Evidence, experiments, and submission:** about 52% complete (E1–E5 and crash recovery have Ubuntu measurements; required transport captures and E6/E7 remain outstanding).
+- **Next major milestone:** validate the new tooling on Ubuntu, archive raw evidence, then collect the missing transport and isolated security evidence.
 
 ## Phase 0 — Repository and environment setup
 
@@ -92,6 +92,10 @@ Updated: 2026-12-11
 - E5 ran 100/500 clients with 10% post-ACK disconnects and RESUME checks; all sessions completed.
 - **Phase 6 status:** The main Ubuntu workload experiments E1, E2, E3, and E5 are recorded with five repetitions; the processed summaries and limitations are documented in `docs/linux-results.md`.
 - **Phase 7 status:** E4 connection reuse has a processed result. Added E6 namespace setup/cleanup, expected-client manifest generation, and Jain fairness analysis. Both servers and `experiments.load_measure` now expose matching backlog, NODELAY, keep-alive, socket-buffer, read-timeout, and keep-alive-timing controls. Added an isolated heartbeat/keep-alive probe and optional live queue/counter sampling. These development changes are pending Ubuntu validation; E6 and all new transport captures remain unmeasured.
+- **Phase 8 development:** Added a bounded partial-frame slow-client probe and `docs/phase8-security.md`. No E7 attack traffic has been generated; the signed ethics undertaking and isolated lab must be confirmed first.
+- **Phase 9 development:** Added a six-model calculator and E6 fairness confidence-interval aggregator under `analysis/`, documented in `docs/phase9-analysis.md`. Inputs remain blank until validated Ubuntu observations and justified assumptions are available.
+- **Phase 10 development:** Added a Linux reproduction entry point (`run_all.sh`), expanded the README with setup and evidence handling, and prepared a 14–15 page report outline. The final report still requires validated plots, raw evidence references, citations, and the required declarations.
+- **Phase 11 development:** Added a ten-minute demo sequence and viva question bank in `docs/demo-viva.md`. The live failure/recovery demonstration and practice answers remain to be completed on Ubuntu.
 - Processed summaries are tracked in `results/processed/` and detailed raw logs/run indexes are git-ignored under `results/raw/`. Archive the raw data separately for D3.
 - E6 heterogenous network profiles, E7 isolated security tests, packet-level transport captures, analytical calculations, and report/demo materials remain.
 
@@ -114,5 +118,7 @@ Updated: 2026-12-11
 
 1. Archive the raw logs, JSONL request records, server logs, and sanity capture separately for D3.
 2. Rerun the merged 36-test suite on Ubuntu and confirm the process exits cleanly.
-3. When Ubuntu access is available, validate the E6 fairness helper with real cohort logs, then follow `docs/phase7.md` for E6 and the remaining transport captures.
-4. Run E7 only in the isolated lab with the required ethics conditions; complete the six calculations, final report, and demo/viva materials.
+3. When Ubuntu access is available, validate Phase 7 tools and collect its required transport captures using `docs/phase7.md`.
+4. Complete Phase 8 only after the ethics undertaking and isolated-lab conditions are met; use `docs/phase8-security.md`.
+5. Validate `run_all.sh` and the new analysis/probe tools on Ubuntu; fill analysis inputs only from captured data.
+6. Write the final report using the outline, include required declarations and evidence links, then perform the live demo and viva practice.

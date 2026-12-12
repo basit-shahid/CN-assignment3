@@ -1,0 +1,38 @@
+{
+  "queue": {
+    "login_clients": null,
+    "arrival_window_seconds": null,
+    "accept_stall_seconds": null,
+    "syn_arrival_rate_per_second": null,
+    "syn_queue_hold_seconds": null,
+    "safety_factor": null
+  },
+  "little_law": {
+    "session_arrival_rate_per_second": null,
+    "mean_session_lifetime_seconds": null
+  },
+  "mmc": {
+    "request_rate_per_second": null,
+    "service_rate_per_worker_per_second": null,
+    "workers": null,
+    "measured_mean_latency_seconds": null
+  },
+  "time_wait": {
+    "new_connections_per_second": null,
+    "time_wait_seconds": null,
+    "ephemeral_port_start": null,
+    "ephemeral_port_end": null
+  },
+  "syn_loss": {
+    "probability": null,
+    "baseline_rtt_ms": null,
+    "observed_retransmission_delays_seconds": []
+  },
+  "dead_peer": {
+    "keepalive_idle_seconds": null,
+    "keepalive_interval_seconds": null,
+    "keepalive_probe_count": null,
+    "heartbeat_interval_seconds": null,
+    "heartbeat_response_timeout_seconds": null
+  }
+}
