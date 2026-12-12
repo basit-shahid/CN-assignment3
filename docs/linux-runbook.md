@@ -51,16 +51,27 @@ Some tools may be missing. Record the exact error rather than omitting the item.
 
 ### Check whether loopback netem is available
 
-This applies a temporary 10 ms delay to loopback and removes it immediately afterward. Run the cleanup even if the add command fails:
+This optional check applies a temporary 10 ms delay to loopback. First inspect
+the existing qdisc. Only proceed when the root qdisc is the default `noqueue`
+and you have the required privilege. Delete the qdisc only if this run's add
+command succeeded; if the add fails or the qdisc is not the default, do not
+delete or replace anything. The managed Mint workspace used for the validation
+notes could not read the qdisc and did not run this change.
 
 ```bash
-sudo tc qdisc add dev lo root netem delay 10ms
 sudo tc qdisc show dev lo
-sudo tc qdisc del dev lo root
-sudo tc qdisc show dev lo
+if sudo tc qdisc add dev lo root netem delay 10ms; then
+  sudo tc qdisc show dev lo
+  sudo tc qdisc del dev lo root
+  sudo tc qdisc show dev lo
+else
+  echo "qdisc add failed; leaving the existing qdisc untouched" >&2
+fi
 ```
 
-If `tc` says a qdisc already exists, do not replace or delete an unknown rule. Record the output and ask the project owner before changing it. Confirm the final `tc qdisc show dev lo` output does not show the temporary netem delay.
+If `tc` says a qdisc already exists, do not replace or delete an unknown rule.
+Record the output and ask the project owner before changing it. Confirm the
+final `tc qdisc show dev lo` output does not show the temporary netem delay.
 
 ## 4. Create the Python environment and run logic checks
 
@@ -72,6 +83,10 @@ source .venv/bin/activate
 python --version
 python -m unittest discover -s tests -v
 ```
+
+If the venv command reports that `ensurepip` is unavailable, use
+`python3 -m venv --without-pip .venv`; the project uses only the standard
+library. This fallback was needed on the documented Linux Mint 22.2 workspace.
 
 The repository also includes helper scripts. Run them with `bash` so executable file mode is not required:
 

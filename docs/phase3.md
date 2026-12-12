@@ -48,9 +48,11 @@ On Windows this is a logic/recovery check using forced process termination. The 
 
 ## Current checks
 
-- 34 unit tests printed `OK`; the test process did not exit after the summary and was interrupted, so confirm clean termination on a normal host.
+- Historical Ubuntu run: 34 unit tests printed `OK`, but the process did not exit cleanly. Keep this as incomplete Ubuntu evidence.
 - Threaded and asyncio crash/recovery runs both passed on Ubuntu using SIGKILL (`kill -9` behavior). The ACKed answer and next sequence were recovered. Evidence artifacts are in ignored `results/crash-recovery/<model>/<run-id>/` directories and logs under `logs/`.
-- Earlier Windows smoke and process-restart checks are logic checks only; Linux recovery evidence is the Ubuntu run above.
+- Linux Mint 22.2 run after the threaded-listener shutdown fix: all 36 tests passed and the process exited with status 0 in 8.031 seconds. This is Mint logic validation, not Ubuntu or performance evidence; see `docs/environment.md` for the log and machine details.
+- Threaded and asyncio crash/recovery runs also passed on Linux Mint and explicitly reported `linux_kill_9_evidence: True`; these are local Mint results, not Ubuntu-host results.
+- Earlier Windows smoke and process-restart checks are logic checks only. Keep the Ubuntu and Linux Mint crash-recovery results labeled by host; Mint recovery is not Ubuntu or performance evidence.
 
 ## Limits carried into later phases
 

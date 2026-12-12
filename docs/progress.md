@@ -107,7 +107,7 @@ Updated: 2026-12-12
 - Added `docs/linux-runbook.md` with commands and safety/evidence instructions.
 - **Checks:** Ubuntu sanity and Bash syntax checks were recorded by the operator. Privileged qdisc and pcap steps remain unavailable on that managed host.
 - Added a Docker Compose bundle (`Dockerfile`, `compose.yaml`, `run_linux_container.sh`) so the operator can use GitHub Download ZIP and one command instead of cloning and setting up Python manually. The bundle is isolated with `network_mode: none`; its first image build needs internet, and its Linux behavior still needs Ubuntu validation.
-- **Linux Mint validation (2026-12-12):** Compile, Bash syntax, and CLI help checks passed. A bounded loopback slow-client probe confirmed 2/2 incomplete frames were closed at the configured one-second timeout. The first full-suite attempt stalled because local socket wakeups were blocked inside the execution sandbox. Rerunning the async-writer module outside the sandbox passed all 3 tests; see `docs/environment.md`. The full suite remains to be rerun. This is Linux Mint evidence, not a rerun on the documented Ubuntu host.
+- **Linux Mint development validation (2026-12-12):** On `basit-HP-EliteBook-8440p` (Mint 22.2, kernel 6.14.0-29-generic, Python 3.12.3, i5 M 520, 2 cores/4 threads, 3.6 GiB RAM), investigation found `test_server_limits` left its non-daemon server thread blocked in `accept()` during teardown. Adding a 0.25-second listener accept timeout and asserting teardown termination fixed the shutdown hang. The focused server/writer set passed 9 tests; the full suite then passed all 36 tests and exited 0 in 8.031 seconds. Both crash-recovery models confirmed Linux SIGKILL evidence. A 10-client, one-repetition pilot completed 10/10 clients per model; load-generator CPU was 0.116962 s threaded and 0.111906 s async. The pilot is not reportable performance evidence. Archive details/checksum and raw output paths are in `docs/environment.md`. Mint loopback results are not Ubuntu-host or production evidence. The qdisc read was denied and no qdisc/sysctl changes were made.
 
 ## Repository and commits
 
@@ -118,7 +118,7 @@ Updated: 2026-12-12
 ## Next steps
 
 1. Archive the raw logs, JSONL request records, server logs, and sanity capture separately for D3.
-2. Rerun the merged 36-test suite outside the restricted sandbox and confirm the process exits cleanly on Ubuntu.
+2. Run the corrected 36-test suite on the documented Ubuntu host and confirm clean process exit there; the clean Mint result does not replace Ubuntu validation.
 3. When Ubuntu access is available, validate Phase 7 tools and collect its required transport captures using `docs/phase7.md`.
 4. Complete Phase 8 only after the ethics undertaking and isolated-lab conditions are met; use `docs/phase8-security.md`.
 5. Complete Ubuntu validation of `run_all.sh` and new analysis/probe tools; fill analysis inputs only from captured data.

@@ -27,6 +27,8 @@ class ThreadedServerLimitTests(unittest.TestCase):
             self.server.shutdown()
         if self.server_thread is not None:
             self.server_thread.join(timeout=3)
+            self.assertFalse(self.server_thread.is_alive(),
+                             "server thread did not stop during teardown")
         self._remove_database_files()
 
     def _remove_database_files(self):

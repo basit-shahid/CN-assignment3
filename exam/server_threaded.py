@@ -112,6 +112,7 @@ class ExamTCPServer:
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         listener.bind((self.host, self.port))
         listener.listen(self.listen_backlog)
+        listener.settimeout(0.25)
         return listener
 
     def serve_forever(self):
@@ -129,10 +130,16 @@ class ExamTCPServer:
             while not self._stop_event.is_set():
                 try:
                     client_socket, address = self._listener.accept()
+                except socket.timeout:
+                    continue
                 except OSError:
                     if self._stop_event.is_set():
                         break
                     raise
+
+                if self._stop_event.is_set():
+                    client_socket.close()
+                    break
 
                 self.metrics.increment("connections_accepted")
                 client_ip = address[0]

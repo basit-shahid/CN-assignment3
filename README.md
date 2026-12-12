@@ -28,6 +28,13 @@ source .venv/bin/activate
 python --version
 ```
 
+If virtual-environment creation reports that `ensurepip` is unavailable, the
+project has no third-party dependencies, so this also works:
+
+```bash
+python3 -m venv --without-pip .venv
+```
+
 On Windows, use `.venv\Scripts\python.exe` for logic checks. Windows results
 are not performance or transport evidence.
 
