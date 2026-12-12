@@ -28,3 +28,30 @@ The complete last sanity capture was saved locally at `results/raw/ubuntu-sanity
 This host cannot grant root networking capabilities to the managed process. The following still need a permitted Ubuntu VM or physical host with `CAP_NET_ADMIN` and, for packet capture, tcpdump privileges: E6 campus/broadband/mobile emulation and heterogeneous fairness; packet-level SYN/backlog, retransmission, keep-alive, Nagle/delayed-ACK, buffers/flow-control, and lossy congestion observations; and measurement of the effect of changing `tcp_fin_timeout`. E7 SYN-flood and slow-client security experiments also require the isolated lab and ethics conditions described in the proposal.
 
 The current runbook is [linux-runbook.md](linux-runbook.md). Do not treat this laptop loopback workload as production capacity: client and server share one host, 127/8 aliases do not represent real NAT diversity, and exam/deadline runs use synthetic workloads.
+
+## Additional validation on Linux Mint
+
+Captured on **2026-12-12** in the development workspace. This machine is Linux
+Mint 22.2 (`basit-HP-EliteBook-8440p`), kernel `6.14.0-29-generic`, Python
+3.12.3, with a file descriptor limit of 1,048,576. These checks are Linux
+validation only and do not replace evidence from the documented Ubuntu
+measurement host.
+
+- `python3 -m compileall -q exam loadgen experiments analysis`: passed.
+- `bash -n run_all.sh run_linux_container.sh experiments/linux_sanity.sh experiments/linux_capture.sh labnet/with_profile.sh labnet/e6_namespaces.sh`: passed.
+- `--help` checks passed for the analytical model calculator, fairness analyzer
+  and aggregator, keep-alive probe, slow-client probe, and `run_all.sh`.
+- The bounded slow-client probe ran against the local asyncio server with a
+  one-second incomplete-frame timeout: **2/2 connections were closed by the
+  server** in 1.006–1.007 seconds. This validates the probe and timeout path on
+  loopback; it is not an E7 security result.
+- `timeout 180s python3 -m unittest discover -s tests -v` inside the restricted
+  execution sandbox: **incomplete**, status 124. It stalled while the async
+  writer tried to wake the event loop. Local socket operations were also
+  denied in that sandbox. Rerunning the focused module outside the sandbox
+  passed all three tests: `python3 -m unittest tests.test_async_writer -v`
+  (**3 tests, OK; 1.260 seconds**). No async-writer code change was needed.
+- The full `run_all.sh full` experiment suite was not run: E1–E5 are full
+  multi-run workloads. No analytical values were generated because the required
+  transport observations and explicitly justified model inputs are still
+  missing. The keep-alive blackhole probe and E6/E7 remain isolated-lab tasks.
