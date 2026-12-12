@@ -70,6 +70,8 @@ class AsyncExamTCPServer:
         self.exam_duration_seconds = exam_duration_seconds
         self.paper = PAPER if paper is None else paper
         self.demo_password = demo_password
+        if header_timeout_seconds <= 0:
+            raise ValueError("header_timeout_seconds must be positive")
         self.header_timeout_seconds = float(header_timeout_seconds)
         if listen_backlog < 1:
             raise ValueError("listen_backlog must be at least 1")
@@ -416,6 +418,7 @@ async def _run_server(args):
         metrics_path=None if args.no_metrics else args.metrics_path,
         exam_duration_seconds=args.exam_duration,
         demo_password=args.demo_password,
+        header_timeout_seconds=args.header_timeout_seconds,
         listen_backlog=args.backlog,
         tcp_nodelay=args.tcp_nodelay == "on",
         tcp_keepalive=args.tcp_keepalive == "on",
@@ -438,6 +441,8 @@ def main():
     parser.add_argument("--no-metrics", action="store_true")
     parser.add_argument("--exam-duration", type=float, default=EXAM_DURATION_SECONDS)
     parser.add_argument("--demo-password", default=DEMO_PASSWORD)
+    parser.add_argument("--header-timeout-seconds", type=float,
+                        default=HEADER_TIMEOUT_SECONDS)
     parser.add_argument("--backlog", type=int, default=LISTEN_BACKLOG,
                         help="requested TCP listen backlog (default: %(default)s)")
     parser.add_argument("--tcp-nodelay", choices=("on", "off"),
@@ -456,7 +461,8 @@ def main():
     args = parser.parse_args()
     if args.backlog < 1:
         parser.error("--backlog must be at least 1")
-    if ((args.send_buffer_bytes is not None and args.send_buffer_bytes < 1)
+    if (args.header_timeout_seconds <= 0
+            or (args.send_buffer_bytes is not None and args.send_buffer_bytes < 1)
             or (args.receive_buffer_bytes is not None
                 and args.receive_buffer_bytes < 1)
             or min(args.read_timeout_seconds, args.keepalive_idle_seconds,
