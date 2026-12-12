@@ -2,17 +2,13 @@
 
 Completed: Git repository initialized on main; GitHub origin configured; .gitattributes and .gitignore added; project folders and starter README/config/environment notes created; Windows virtual environment reports Python 3.13.3. Initial skeleton commit: 05007c0.
 
-Ubuntu check deferred until the test machine is available. A friend will run the commands below on Ubuntu and update docs/environment.md. Do not use Windows results as performance evidence.
+The initial Ubuntu check was deferred until the test machine became available;
+the documented Ubuntu-host results are now in `docs/environment.md`. The
+separate Linux Mint development checks are labeled there and are not Ubuntu
+performance evidence.
 
-python3 --version
-uname -r
-ss -s
-nstat -az
-sudo tc qdisc add dev lo root netem delay 10ms
-sudo tc qdisc del dev lo root
-tcpdump --version
-ulimit -n
-nproc
-free -h
-
-Record the date, machine details, outputs, and failures. Remove the test netem rule after checking.
+Record the date, machine details, outputs, and failures using the read-only
+environment commands in `docs/linux-runbook.md`. Do not run qdisc changes from
+this checklist. The optional loopback netem procedure is documented in the
+runbook with a precondition to inspect the existing qdisc and only remove a
+rule added successfully by that same run.

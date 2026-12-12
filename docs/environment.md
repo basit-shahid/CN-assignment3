@@ -31,11 +31,14 @@ The current runbook is [linux-runbook.md](linux-runbook.md). Do not treat this l
 
 ## Additional validation on Linux Mint
 
-Captured on **2026-12-12** in the development workspace. This machine is Linux
-Mint 22.2 (`basit-HP-EliteBook-8440p`), kernel `6.14.0-29-generic`, Python
-3.12.3, with a file descriptor limit of 1,048,576. These checks are Linux
-validation only and do not replace evidence from the documented Ubuntu
-measurement host.
+Captured on **2026-12-12** in the development workspace. The host is Linux Mint
+22.2 (`basit-HP-EliteBook-8440p`), kernel `6.14.0-29-generic`, Python 3.12.3,
+Intel Core i5 M 520 (2 cores / 4 threads), 3.6 GiB memory, no swap, and a file
+descriptor limit of 1,048,576. It is not the documented Ubuntu measurement
+host. The complete read-only host capture is
+`results/raw/linux-validation/mint-environment-20261212T140754Z.txt`. The
+loopback qdisc query failed with `Operation not permitted`; no qdisc or sysctl
+was changed. The validation commands used loopback only.
 
 - `python3 -m compileall -q exam loadgen experiments analysis`: passed.
 - `bash -n run_all.sh run_linux_container.sh experiments/linux_sanity.sh experiments/linux_capture.sh labnet/with_profile.sh labnet/e6_namespaces.sh`: passed.
@@ -45,13 +48,64 @@ measurement host.
   one-second incomplete-frame timeout: **2/2 connections were closed by the
   server** in 1.006–1.007 seconds. This validates the probe and timeout path on
   loopback; it is not an E7 security result.
-- `timeout 180s python3 -m unittest discover -s tests -v` inside the restricted
-  execution sandbox: **incomplete**, status 124. It stalled while the async
-  writer tried to wake the event loop. Local socket operations were also
-  denied in that sandbox. Rerunning the focused module outside the sandbox
-  passed all three tests: `python3 -m unittest tests.test_async_writer -v`
-  (**3 tests, OK; 1.260 seconds**). No async-writer code change was needed.
+- The focused async-writer module passed outside the restricted sandbox:
+  `python3 -m unittest tests.test_async_writer -v` (**3 tests, OK; 1.260
+  seconds**). No async-writer code change was needed.
+- Full suite command: `source .venv/bin/activate && python -m unittest discover
+  -s tests -v`. All **36 tests reported `OK`** in 13.517 seconds, but the
+  process did not exit during the five-minute guard. The timeout sent an
+  interrupt during Python thread shutdown, and the recorded exit status is
+  **124**; count this run as **incomplete**, not a clean suite pass. Full output
+  and status are in `results/raw/linux-validation/mint-tests-20261212T140118Z.log`
+  and `.status`.
+- Shutdown investigation: a focused faulthandler run showed the non-daemon
+  `test_server_limits` server thread blocked in `accept()` while teardown was
+  joining it. Closing the listening socket from the teardown thread did not
+  wake `accept()` on this host. The listener now uses a 0.25-second accept
+  timeout, checks the stop event after wakeup, and closes any socket accepted
+  during shutdown; test teardown asserts the thread stopped. Focused lifecycle
+  tests passed (**9 tests, exit 0**).
+- Full suite rerun after that fix: **36 tests passed**, process exit status
+  **0**, 8.031 seconds. Output and status are in
+  `results/raw/linux-validation/mint-tests-fix-20261212T142408Z.log` and
+  `.status`. The status file's `commit` field is the branch base before the
+  local fix; the tested worktree included the listener and teardown changes in
+  `exam/server_threaded.py` and `tests/test_server_limits.py`. The exact patch
+  checksum is recorded in the run's `.context` sidecar.
+- Linux SIGKILL crash/recovery command:
+  `source .venv/bin/activate && python -m experiments.phase3_crash_recovery
+  --model both` (exit status **0**). Both threaded and asyncio results were
+  `PASS`, each reported `kill_method: SIGKILL`,
+  `linux_kill_9_evidence: True`, `acknowledged_answer_recovered: True`, and
+  `next_seq: 2`. Preserve the generated databases under
+  `results/crash-recovery/{threaded,async}/` and logs under `logs/`; the
+  captured command output is `results/raw/linux-validation/mint-crash-recovery-20261212T140644Z.log`.
+- Small pilot command:
+  `python -m experiments.load_measure --models threaded async --clients 10
+  --ramp-seconds 5 --saves 2 --repetitions 1 --source-ip-count 4 --output
+  results/raw/linux-validation/mint-pilot` (exit status **0**). Each model
+  completed 10/10 clients with 0 failures and 50 requests. Recorded
+  load-generator CPU was **0.116962 s (2.278% of one core)** for threaded and
+  **0.111906 s (2.185%)** for asyncio. Per-model summaries, request logs,
+  server logs, and databases are retained in `mint-pilot/`; this single
+  repetition is a pilot, not reportable performance evidence. Full console
+  output is `results/raw/linux-validation/mint-pilot-20261212T140712Z.log`.
 - The full `run_all.sh full` experiment suite was not run: E1–E5 are full
   multi-run workloads. No analytical values were generated because the required
   transport observations and explicitly justified model inputs are still
   missing. The keep-alive blackhole probe and E6/E7 remain isolated-lab tasks.
+
+### Verified external evidence archive
+
+- File: `mint-evidence-20261212-191619.tar.gz`
+- Storage: sibling directory `../CN-assignment3-evidence/`, outside Git.
+- Exact size: **39,883 bytes**.
+- SHA-256: `85e678061faf9f9aef109f9d162c48cb626f99d8a7a194ecf39e9257a1b3d0c3`;
+  it matches the supplied checksum. `tar -tzf` confirmed that the archive
+  contains the initial Mint validation output, pilot artifacts, and
+  crash-recovery databases/logs. It predates the clean suite rerun; that rerun
+  is separately preserved under `results/raw/linux-validation/`.
+- The default `python3 -m venv .venv` command failed on this Mint install
+  because `ensurepip` was unavailable. `python3 -m venv --without-pip .venv`
+  succeeded; the project needs only the standard library. The README and Linux
+  runbook now document this verified fallback.
