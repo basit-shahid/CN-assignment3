@@ -107,7 +107,7 @@ Updated: 2026-12-12
 - Added `docs/linux-runbook.md` with commands and safety/evidence instructions.
 - **Checks:** Ubuntu sanity and Bash syntax checks were recorded by the operator. Privileged qdisc and pcap steps remain unavailable on that managed host.
 - Added a Docker Compose bundle (`Dockerfile`, `compose.yaml`, `run_linux_container.sh`) so the operator can use GitHub Download ZIP and one command instead of cloning and setting up Python manually. The bundle is isolated with `network_mode: none`; its first image build needs internet, and its Linux behavior still needs Ubuntu validation.
-- **Linux Mint validation (2026-12-12):** Compile, Bash syntax, and CLI help checks passed. A bounded loopback slow-client probe confirmed 2/2 incomplete frames were closed at the configured one-second timeout. The first full-suite attempt stalled because local socket wakeups were blocked inside the execution sandbox. Rerunning the async-writer module outside the sandbox passed all 3 tests; see `docs/environment.md`. The full suite remains to be rerun. This is Linux Mint evidence, not a rerun on the documented Ubuntu host.
+- **Linux Mint validation (2026-12-12):** On `basit-HP-EliteBook-8440p` (Mint 22.2, kernel 6.14.0-29-generic, Python 3.12.3, i5 M 520, 2 cores/4 threads, 3.6 GiB RAM), compile/syntax/CLI checks and the 3 async-writer tests passed. The full suite reported 36 tests `OK` but did not exit within five minutes; timeout interrupted Python thread shutdown (exit 124), so it is incomplete. Both crash/recovery checks passed and confirmed Linux SIGKILL evidence. A 10-client, one-repetition pilot completed 10/10 clients for each model; load-generator CPU was 0.116962 s threaded and 0.111906 s async. Details and raw evidence paths are in `docs/environment.md`. These are local Linux Mint/loopback results, not Ubuntu-host or production results. The read-only qdisc query was denied; no qdisc/sysctl changes were made.
 
 ## Repository and commits
 
@@ -118,7 +118,7 @@ Updated: 2026-12-12
 ## Next steps
 
 1. Archive the raw logs, JSONL request records, server logs, and sanity capture separately for D3.
-2. Rerun the merged 36-test suite outside the restricted sandbox and confirm the process exits cleanly on Ubuntu.
+2. Investigate the test-runner shutdown hang and confirm a clean 36-test process exit on the documented Ubuntu host; the Mint run reported all tests `OK` but ended with timeout status 124.
 3. When Ubuntu access is available, validate Phase 7 tools and collect its required transport captures using `docs/phase7.md`.
 4. Complete Phase 8 only after the ethics undertaking and isolated-lab conditions are met; use `docs/phase8-security.md`.
 5. Complete Ubuntu validation of `run_all.sh` and new analysis/probe tools; fill analysis inputs only from captured data.
