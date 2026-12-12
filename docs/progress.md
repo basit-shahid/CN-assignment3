@@ -107,6 +107,7 @@ Updated: 2026-12-12
 - Added `docs/linux-runbook.md` with commands and safety/evidence instructions.
 - **Checks:** Ubuntu sanity and Bash syntax checks were recorded by the operator. Privileged qdisc and pcap steps remain unavailable on that managed host.
 - Added a Docker Compose bundle (`Dockerfile`, `compose.yaml`, `run_linux_container.sh`) so the operator can use GitHub Download ZIP and one command instead of cloning and setting up Python manually. The bundle is isolated with `network_mode: none`; its first image build needs internet, and its Linux behavior still needs Ubuntu validation.
+- **Linux Mint validation (2026-12-12):** Compile, Bash syntax, and CLI help checks passed. A bounded loopback slow-client probe confirmed 2/2 incomplete frames were closed at the configured one-second timeout. The first full-suite attempt stalled because local socket wakeups were blocked inside the execution sandbox. Rerunning the async-writer module outside the sandbox passed all 3 tests; see `docs/environment.md`. The full suite remains to be rerun. This is Linux Mint evidence, not a rerun on the documented Ubuntu host.
 
 ## Repository and commits
 
@@ -117,8 +118,8 @@ Updated: 2026-12-12
 ## Next steps
 
 1. Archive the raw logs, JSONL request records, server logs, and sanity capture separately for D3.
-2. Rerun the merged 36-test suite on Ubuntu and confirm the process exits cleanly.
+2. Rerun the merged 36-test suite outside the restricted sandbox and confirm the process exits cleanly on Ubuntu.
 3. When Ubuntu access is available, validate Phase 7 tools and collect its required transport captures using `docs/phase7.md`.
 4. Complete Phase 8 only after the ethics undertaking and isolated-lab conditions are met; use `docs/phase8-security.md`.
-5. Validate `run_all.sh` and the new analysis/probe tools on Ubuntu; fill analysis inputs only from captured data.
+5. Complete Ubuntu validation of `run_all.sh` and new analysis/probe tools; fill analysis inputs only from captured data.
 6. Write the final report using the outline, include required declarations and evidence links, then perform the live demo and viva practice.
