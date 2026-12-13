@@ -1,10 +1,14 @@
-﻿# Assignment 3: Online Exam Server
+# Assignment 3: Online Exam Server
 
 A TCP exam server project comparing thread-per-connection and asyncio concurrency models, with load testing and transport-layer analysis.
 
 ## Development and measurements
 
 Develop and run logic checks on Windows if convenient. All performance measurements and transport evidence reported for the assignment must be collected on the Ubuntu test machine. See `docs/environment.md` for its recorded environment.
+
+## Final report and validation
+
+See [the final report](docs/final-report.md) for measured findings, analysis, calculations, and remaining evidence limits. [The validation record](docs/validation.md) lists checks and rerun commands.
 
 ## Project layout
 
