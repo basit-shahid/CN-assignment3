@@ -12,7 +12,7 @@
 
 The project implements a framed TCP online-exam service with two connection models: thread-per-connection and asyncio. Both use shared session, SQLite WAL storage, admission limits, and metrics. SAVE requests are committed before their ACK is returned; sessions can resume after reconnect or process restart.
 
-Five-repetition Ubuntu measurements cover E1–E5: concurrency/load, login bursts, deadline traffic, connection reuse, and reconnect/resume. Both server models also passed Linux SIGKILL recovery. The full 34-test suite now passes and exits cleanly after a shutdown fix; default-heartbeat integration checks passed for each server model after correcting an idle-timeout mismatch.
+Five-repetition Ubuntu measurements cover E1–E5: concurrency/load, login bursts, deadline traffic, connection reuse, and reconnect/resume. Both server models also passed Linux SIGKILL recovery. The full 36-test suite now passes and exits cleanly after a shutdown fix; default-heartbeat integration checks passed for each server model after correcting an idle-timeout mismatch.
 
 These findings characterize a single laptop running the server and load generator on loopback. They do not establish campus deployment capacity or prove behavior on heterogeneous real networks. The repository does not contain E6/E7 results or packet-level captures for several proposal requirements. The claim that the project is otherwise complete cannot be independently confirmed from the artifacts currently present; missing measurements are listed in Section 9.
 

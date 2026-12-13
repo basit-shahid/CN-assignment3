@@ -286,4 +286,4 @@ Send or commit:
 
 E1–E5 and both Linux SIGKILL crash-recovery checks have been run on the Ubuntu host. See `docs/linux-results.md` and the tracked summaries in `results/processed/`. Raw run artifacts are under git-ignored `results/raw/`.
 
-The remaining E6 network emulation and packet-level transport evidence require a host with `CAP_NET_ADMIN` and capture privileges. E7 security testing requires the isolated lab and ethics conditions. Do not report those as completed. Re-run the unit suite in a normal shell to confirm clean process termination; its last run printed 34 passing tests but hung afterward.
+The remaining E6 network emulation and packet-level transport evidence require a host with `CAP_NET_ADMIN` and capture privileges. E7 security testing requires the isolated lab and ethics conditions. Do not report those as completed. The 36-test unit suite and heartbeat/crash-recovery checks passed; see `docs/validation.md`.
