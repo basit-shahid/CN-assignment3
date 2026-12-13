@@ -7,9 +7,9 @@ Date: 2026-12-13. Host: Ubuntu 24.04.5 LTS, Python 3.12.3, kernel `7.0.0-44-gene
 | Check | Result |
 |---|---|
 | `python3 -m unittest discover -s tests -v` | **PASS:** 36 tests, zero failures/errors, clean exit (latest run completed in about 2.2 seconds). |
-| `python3 -m compileall -q exam loadgen experiments` | **PASS** |
-| `bash -n experiments/linux_sanity.sh experiments/linux_capture.sh labnet/with_profile.sh` | **PASS** |
-| `git diff --check` | **PASS** before report edits; rerun before commit. |
+| `python3 -m compileall -q exam loadgen experiments analysis` | **PASS** |
+| `bash -n experiments/linux_sanity.sh experiments/linux_capture.sh labnet/with_profile.sh labnet/e6_namespaces.sh` | **PASS** |
+| `git diff --check` | **PASS** after report edits and before commit. |
 
 The first validation run exposed two issues: the threaded listener test threads could remain blocked in `accept()` after close, and the 10-second socket inactivity timeout was shorter than the normal 15-second application heartbeat. The threaded server now calls `shutdown(SHUT_RDWR)` before closing its listener, waking the accept loop. The default read-idle timeout is 30 seconds, allowing two default heartbeat intervals. After those fixes, the full suite passed and exited cleanly.
 

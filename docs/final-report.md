@@ -26,7 +26,7 @@ Both servers enable TCP_NODELAY and SO_KEEPALIVE. Configured per-socket keepaliv
 
 ## 3. Validation and correctness
 
-Validation details and commands are in [validation.md](validation.md). The current run completed 34 unit tests with zero failures/errors and clean process exit. It also checked Python compilation, shell-script syntax, and normal 15-second heartbeat behavior against both server models. Threaded and asyncio Linux SIGKILL recovery runs recovered the acknowledged answer and next sequence.
+Validation details and commands are in [validation.md](validation.md). The current run completed 36 unit tests with zero failures/errors and clean process exit. It also checked Python compilation, shell-script syntax, and normal 15-second heartbeat behavior against both server models. Threaded and asyncio Linux SIGKILL recovery runs recovered the acknowledged answer and next sequence.
 
 ## 4. Linux experiment setup
 
