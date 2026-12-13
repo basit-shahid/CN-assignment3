@@ -23,7 +23,7 @@ The threaded server now uses `Limits`, so V1 and V3 can use one shared policy. I
 
 This is the storage primitive the asyncio writer thread will use. It must resolve request futures only after this method returns successfully, because return happens after the shared commit.
 
-The Windows unit suite currently passes 34 tests, including limit admission, TCP BUSY responses, sequential multi-save batches, per-item batch errors, asyncio protocol flow, incomplete-frame timeouts, and writer shutdown draining a queued save. These are logic checks; no Ubuntu measurement has been made.
+The earlier Windows logic suite covered limit admission, TCP BUSY responses, sequential multi-save batches, per-item batch errors, asyncio protocol flow, incomplete-frame timeouts, and writer shutdown draining a queued save. Current Ubuntu validation is recorded below.
 
 ## Next Phase 4 steps
 
@@ -33,12 +33,13 @@ The Windows unit suite currently passes 34 tests, including limit admission, TCP
 
 `exam/server_async.py` uses asyncio streams and the same protocol, session manager, store, limits, and metrics as V1. SQLite calls for LOGIN, RESUME, HEARTBEAT, and SUBMIT are moved to a worker thread with `asyncio.to_thread`; SAVE uses the group-commit writer. Both models now have an absolute incomplete-frame timeout and return a framed READ_TIMEOUT error for slow partial frames.
 
-The shared smoke flow is implemented for both server models. Ubuntu unit suite execution reported 34 passing tests but did not terminate cleanly after the summary; re-run it in a normal shell. Both Linux server models passed crash/recovery, and measured comparisons are recorded in `docs/linux-results.md`.
+The shared smoke flow is implemented for both server models. The Ubuntu 36-test suite now passes and exits cleanly; see `docs/validation.md`. Both Linux server models passed crash/recovery, and measured comparisons are recorded in `docs/linux-results.md`.
 
-### Remaining Phase 4 checks
+### Validation record
 
-- Confirm a clean test-suite process exit on a normal Ubuntu shell.
-- Complete the final report's analysis of model parity, limits, and measured results.
+- The 36-test suite now passes and exits cleanly; see `docs/validation.md`.
+- Both models passed a normal 15-second heartbeat and submit integration flow.
+- Model comparison and measured limitations are summarized in `docs/final-report.md`.
 
 Do not run SQLite writes or commits directly in the asyncio event loop. The writer thread must signal completion back to the event loop safely.
 

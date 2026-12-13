@@ -9,7 +9,9 @@ LISTEN_BACKLOG = 128
 TCP_NODELAY_DEFAULT = True
 TCP_KEEPALIVE_DEFAULT = True
 IDLE_TIMEOUT_SECONDS = 60
-READ_TIMEOUT_SECONDS = 10
+# Allow the default 15-second application heartbeat plus scheduling jitter;
+# two missed heartbeat opportunities (30 seconds) close an idle peer.
+READ_TIMEOUT_SECONDS = 30
 HEADER_TIMEOUT_SECONDS = 5
 HEARTBEAT_INTERVAL_SECONDS = 15
 TCP_KEEPALIVE_IDLE_SECONDS = IDLE_TIMEOUT_SECONDS

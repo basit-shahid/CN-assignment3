@@ -1,14 +1,14 @@
 # Project Progress
 
-Updated: 2026-12-12
+Updated: 2026-12-13
 
 ## Overall completion estimate
 
-**Estimated project completion: 68% (68/100).** This is a planning estimate against the full assignment deliverables, not a grade. The shared protocol and durable core, both server models, load generator, and Ubuntu E1–E5 measurements are in place. Development tooling and guides now cover the remaining security, analysis, report, reproduction, and viva work. The corresponding Ubuntu captures and validation, final data-backed calculations/report, and live demo remain; therefore the project is not submission-complete.
+The final report, six analytical calculations, and validation record are now drafted. E1–E5 and both Linux crash-recovery results are recorded. The repository still lacks run evidence for E6, E7, and several packet-level transport requirements listed in `docs/final-report.md`; the full assignment is complete only if the instructor waived those items or the team supplies the evidence.
 
-- **Implementation foundation:** about 95% complete (Phases 0–5 and E1–E5 harnesses are implemented; a clean final Ubuntu suite run remains).
-- **Evidence, experiments, and submission:** about 52% complete (E1–E5 and crash recovery have Ubuntu measurements; required transport captures and E6/E7 remain outstanding).
-- **Next major milestone:** validate the new tooling on Ubuntu, archive raw evidence, then collect the missing transport and isolated security evidence.
+- **Implementation foundation:** core protocol, durable storage, two servers, load tools, and the new E6/E7 support utilities are implemented.
+- **Validation/evidence:** E1–E5 and both Linux crash-recovery models have results; 36-test Ubuntu validation and heartbeat integration checks now pass. E6/E7 and packet-level transport evidence remain unmeasured.
+- **Next major milestone:** archive raw evidence, collect the remaining measurements on a permitted isolated host, and prepare the demo/viva.
 
 ## Phase 0 — Repository and environment setup
 
@@ -55,7 +55,7 @@ Updated: 2026-12-12
 - Added `exam/async_writer.py` with a bounded queue, short batch window, and future delivery only after batch commit.
 - Added `exam/server_async.py` using asyncio streams and the shared protocol/session/store/limits/metrics.
 - Added absolute incomplete-frame timeouts to both server models and expanded the Docker smoke workflow to run both.
-- **Checks:** Windows logic tests passed. The Ubuntu run reported 34 tests `OK` but did not exit cleanly; rerun after merge and record the final process exit status.
+- **Checks:** the 36-test suite passes with a clean exit; see `docs/validation.md`. The default heartbeat interval was aligned with the read-idle timeout, and both server models passed the 16-second heartbeat/submit integration check.
 
 ## Phase 5 — Load generator
 
@@ -94,7 +94,7 @@ Updated: 2026-12-12
 - **Phase 7 status:** E4 connection reuse has a processed result. Added E6 namespace setup/cleanup, expected-client manifest generation, and Jain fairness analysis. Both servers and `experiments.load_measure` now expose matching backlog, NODELAY, keep-alive, socket-buffer, read-timeout, and keep-alive-timing controls. Added an isolated heartbeat/keep-alive probe and optional live queue/counter sampling. These development changes are pending Ubuntu validation; E6 and all new transport captures remain unmeasured.
 - **Phase 8 development:** Added a bounded partial-frame slow-client probe and `docs/phase8-security.md`. No E7 attack traffic has been generated; the signed ethics undertaking and isolated lab must be confirmed first.
 - **Phase 9 development:** Added a six-model calculator and E6 fairness confidence-interval aggregator under `analysis/`, documented in `docs/phase9-analysis.md`. Inputs remain blank until validated Ubuntu observations and justified assumptions are available.
-- **Phase 10 development:** Added a Linux reproduction entry point (`run_all.sh`), expanded the README with setup and evidence handling, and prepared a 14–15 page report outline. The final report still requires validated plots, raw evidence references, citations, and the required declarations.
+- **Phase 10 status:** `docs/final-report.md` now includes measured findings, six calculations, a recommendation, citations, and explicit evidence boundaries. `docs/validation.md` records the full suite, integration, and crash checks. A plot artifact and team declarations still need review if required by the submission rubric.
 - **Phase 11 development:** Added a ten-minute demo sequence and viva question bank in `docs/demo-viva.md`. The live failure/recovery demonstration and practice answers remain to be completed on Ubuntu.
 - Processed summaries are tracked in `results/processed/` and detailed raw logs/run indexes are git-ignored under `results/raw/`. Archive the raw data separately for D3.
 - E6 heterogenous network profiles, E7 isolated security tests, packet-level transport captures, analytical calculations, and report/demo materials remain.
@@ -118,8 +118,8 @@ Updated: 2026-12-12
 ## Next steps
 
 1. Archive the raw logs, JSONL request records, server logs, and sanity capture separately for D3.
-2. Run the corrected 36-test suite on the documented Ubuntu host and confirm clean process exit there; the clean Mint result does not replace Ubuntu validation.
+2. Archive the new Ubuntu test and crash-recovery output alongside the earlier E1–E5 raw evidence.
 3. When Ubuntu access is available, validate Phase 7 tools and collect its required transport captures using `docs/phase7.md`.
 4. Complete Phase 8 only after the ethics undertaking and isolated-lab conditions are met; use `docs/phase8-security.md`.
 5. Complete Ubuntu validation of `run_all.sh` and new analysis/probe tools; fill analysis inputs only from captured data.
-6. Write the final report using the outline, include required declarations and evidence links, then perform the live demo and viva practice.
+6. Review the final report and validation record against the instructor's rubric, add any required team declarations, and rehearse the live demo/viva.
