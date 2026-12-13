@@ -121,5 +121,5 @@ The final report, six analytical calculations, and validation record are now dra
 2. Archive the new Ubuntu test and crash-recovery output alongside the earlier E1–E5 raw evidence.
 3. When Ubuntu access is available, validate Phase 7 tools and collect its required transport captures using `docs/phase7.md`.
 4. Complete Phase 8 only after the ethics undertaking and isolated-lab conditions are met; use `docs/phase8-security.md`.
-5. Complete Ubuntu validation of `run_all.sh` and new analysis/probe tools; fill analysis inputs only from captured data.
+5. Collect run outputs for the E6/E7 and Phase 7 tools only on the permitted lab host; fill analysis inputs only from captured data.
 6. Review the final report and validation record against the instructor's rubric, add any required team declarations, and rehearse the live demo/viva.
