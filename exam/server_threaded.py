@@ -176,6 +176,14 @@ class ExamTCPServer:
         self._listener = None
         if listener is not None:
             try:
+                # Closing a listening socket from another thread does not
+                # reliably wake a thread blocked in accept() on Linux. An
+                # explicit shutdown makes the accept loop observe an error
+                # and lets serve_forever finish promptly.
+                listener.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
                 listener.close()
             except OSError:
                 pass

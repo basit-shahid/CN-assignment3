@@ -17,9 +17,9 @@ The complete last sanity capture was saved locally at `results/raw/ubuntu-sanity
 
 ## Validation completed
 
-- `python3 -m compileall -q exam loadgen experiments`: passed.
+- `python3 -m compileall -q exam loadgen experiments analysis`: passed.
 - Bash syntax checks for `experiments/linux_sanity.sh`, `experiments/linux_capture.sh`, and `labnet/with_profile.sh`: passed.
-- Unit suite: 34 tests reported `OK`; the runner did not exit after its summary and was interrupted, so record this as a passing test summary with a runner-shutdown issue, not a clean exit.
+- Ubuntu rerun on 2026-12-13: all 36 unit tests passed with zero failures/errors and clean process exit after listener shutdown was fixed. See `docs/validation.md` for commands and current integration results.
 - Threaded and asyncio servers both passed the Linux SIGKILL crash/recovery experiment; see [Phase 3 notes](phase3.md) and the ignored `results/crash-recovery/` artifacts.
 - E1–E5 measured on Ubuntu; processed five-repetition summaries are in `results/processed/`, with raw logs/indexes under ignored `results/raw/`.
 
