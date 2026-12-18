@@ -64,3 +64,27 @@ Processed, reviewed summaries belong in `results/processed/` and are committed.
 See `docs/linux-results.md`, `docs/progress.md`, and `docs/report-outline.md`
 for the current evidence status and report structure. Do not describe planned
 or unvalidated experiments as completed.
+
+### E8 small-paper comparison
+Run `bash experiments/tcp_tuning.sh` from the checkout on the measurement
+host. Preserve the printed output directory before temporary files expire.
+Each of six settings has its own index and summary (async, five repetitions,
+seeds 101–105). Compare SAVE and GET_PAPER p95 across settings. The default
+three-question paper cannot establish large-transfer flow control or fairness.
+For a functional check use `CLIENTS=4 bash experiments/tcp_tuning.sh`.
+
+AI disclosure for this revision: OpenAI Codex added this experiment driver,
+measurement metrics and tests, the saved-payload assertion in the crash experiment and submission materials.
+
+### Assignment package
+The D1 and D4 PDFs supersede the historical planning and report notes under
+docs/. Those notes describe earlier project stages. See the signed D6 form
+for the team's allocation and D4 for the tools declaration. The supplied
+Git history ends at 358071e. The submission source includes subsequent
+experiment and reporting updates. The E1 runner matches the one-second
+save spacing in the processed input. To verify the source on Linux run:
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m experiments.phase3_crash_recovery --model both
+```

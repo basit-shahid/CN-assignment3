@@ -104,6 +104,11 @@ def main():
             "latency_ms_mean": ci(("latency_ms", "mean")),
             "latency_ms_p95": ci(("latency_ms", "p95")),
             "latency_ms_p99": ci(("latency_ms", "p99")),
+            "peak_server_fds": ci(("peak_server_fds",)),
+            "jain_response": ci(("jain_response",)),
+            "operation_latency_ms_p99": {
+                operation: ci(("operation_latency_ms", operation, "p99"))
+                for operation in operations},
             "operation_latency_ms_p95": {
                 operation: ci(("operation_latency_ms", operation, "p95"))
                 for operation in operations},

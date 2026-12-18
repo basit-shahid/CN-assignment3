@@ -1,0 +1,2165 @@
+{
+  "method": "mean and 95% Student-t interval over 5 seeded repetitions",
+  "groups": [
+    {
+      "label": "threaded-baseline",
+      "config": {
+        "model": "threaded",
+        "slow": 0,
+        "header_timeout": 5,
+        "per_ip": 64
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 2.6,
+            "ci95_low": 0.0,
+            "ci95_high": 9.8176,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 700.0,
+            "ci95_low": 700.0,
+            "ci95_high": 700.0,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 500.8,
+            "ci95_low": 498.5792,
+            "ci95_high": 503.0208,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 32.0616,
+            "ci95_low": 11.0982,
+            "ci95_high": 53.025,
+            "n": 5
+          },
+          "mean": {
+            "mean": 17.1929,
+            "ci95_low": 16.6413,
+            "ci95_high": 17.7444,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 16.6169,
+            "ci95_low": 16.2197,
+            "ci95_high": 17.0142,
+            "n": 5
+          },
+          "p95": {
+            "mean": 22.3728,
+            "ci95_low": 13.8991,
+            "ci95_high": 30.8464,
+            "n": 5
+          },
+          "p99": {
+            "mean": 28.761,
+            "ci95_low": 7.6885,
+            "ci95_high": 49.8335,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 19831.2,
+          "ci95_low": 19757.7623,
+          "ci95_high": 19904.6377,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 2.0,
+          "ci95_low": 2.0,
+          "ci95_high": 2.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 5.3768,
+            "ci95_low": 3.5307,
+            "ci95_high": 7.223,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.2436,
+            "ci95_low": 3.1861,
+            "ci95_high": 3.3011,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.2225,
+            "ci95_low": 3.2052,
+            "ci95_high": 3.2399,
+            "n": 5
+          },
+          "p95": {
+            "mean": 3.5416,
+            "ci95_low": 3.3458,
+            "ci95_high": 3.7374,
+            "n": 5
+          },
+          "p99": {
+            "mean": 4.3878,
+            "ci95_low": 3.6039,
+            "ci95_high": 5.1717,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "threaded-attack-no-defence",
+      "config": {
+        "model": "threaded",
+        "slow": 500,
+        "header_timeout": 3600,
+        "per_ip": 5000
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 312.4,
+          "ci95_low": 287.7795,
+          "ci95_high": 337.0205,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 283.2,
+          "ci95_low": 250.3727,
+          "ci95_high": 316.0273,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 2.0,
+            "ci95_low": 0.2443,
+            "ci95_high": 3.7557,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 1.0,
+            "ci95_low": 0.1222,
+            "ci95_high": 1.8778,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 5915.2,
+            "ci95_low": 5579.1395,
+            "ci95_high": 6251.2605,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 6511.6,
+            "ci95_low": 6070.2652,
+            "ci95_high": 6952.9348,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 2.0,
+            "ci95_low": 0.2443,
+            "ci95_high": 3.7557,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 27.7298,
+            "ci95_low": 16.1859,
+            "ci95_high": 39.2738,
+            "n": 5
+          },
+          "mean": {
+            "mean": 17.693,
+            "ci95_low": 15.652,
+            "ci95_high": 19.734,
+            "n": 5
+          },
+          "n": {
+            "mean": 29.2,
+            "ci95_low": 20.9932,
+            "ci95_high": 37.4068,
+            "n": 5
+          },
+          "p50": {
+            "mean": 17.1521,
+            "ci95_low": 15.9811,
+            "ci95_high": 18.3232,
+            "n": 5
+          },
+          "p95": {
+            "mean": 20.2533,
+            "ci95_low": 16.0816,
+            "ci95_high": 24.4251,
+            "n": 5
+          },
+          "p99": {
+            "mean": 27.7298,
+            "ci95_low": 16.1859,
+            "ci95_high": 39.2738,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 400.4,
+          "ci95_low": 399.72,
+          "ci95_high": 401.08,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 28110.4,
+          "ci95_low": 28021.5264,
+          "ci95_high": 28199.2736,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 401.0,
+          "ci95_low": 401.0,
+          "ci95_high": 401.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 4.6824,
+            "ci95_low": 1.427,
+            "ci95_high": 7.9378,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.4663,
+            "ci95_low": 2.4825,
+            "ci95_high": 4.4502,
+            "n": 5
+          },
+          "n": {
+            "mean": 29.2,
+            "ci95_low": 20.9932,
+            "ci95_high": 37.4068,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.2372,
+            "ci95_low": 2.902,
+            "ci95_high": 3.5723,
+            "n": 5
+          },
+          "p95": {
+            "mean": 4.5659,
+            "ci95_low": 1.2792,
+            "ci95_high": 7.8527,
+            "n": 5
+          },
+          "p99": {
+            "mean": 4.6824,
+            "ci95_low": 1.427,
+            "ci95_high": 7.9378,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 29.2,
+          "ci95_low": 20.9932,
+          "ci95_high": 37.4068,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 29.2,
+          "ci95_low": 20.9932,
+          "ci95_high": 37.4068,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "threaded-attack-header-timeout",
+      "config": {
+        "model": "threaded",
+        "slow": 500,
+        "header_timeout": 5,
+        "per_ip": 5000
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.4,
+            "ci95_low": 0.0,
+            "ci95_high": 1.5104,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 1.8,
+            "ci95_low": 0.44,
+            "ci95_high": 3.16,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 0.8,
+            "ci95_low": 0.2448,
+            "ci95_high": 1.3552,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 5304.4,
+            "ci95_low": 4883.7013,
+            "ci95_high": 5725.0987,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 3622.2,
+            "ci95_low": 3327.7275,
+            "ci95_high": 3916.6725,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 3.0,
+            "ci95_low": 1.7585,
+            "ci95_high": 4.2415,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 50.2652,
+            "ci95_low": 36.0654,
+            "ci95_high": 64.4651,
+            "n": 5
+          },
+          "mean": {
+            "mean": 20.7245,
+            "ci95_low": 18.9171,
+            "ci95_high": 22.532,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 18.9671,
+            "ci95_low": 18.5183,
+            "ci95_high": 19.4159,
+            "n": 5
+          },
+          "p95": {
+            "mean": 34.3978,
+            "ci95_low": 24.3978,
+            "ci95_high": 44.3978,
+            "n": 5
+          },
+          "p99": {
+            "mean": 45.4069,
+            "ci95_low": 31.2857,
+            "ci95_high": 59.5281,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 285.0,
+          "ci95_low": 281.6001,
+          "ci95_high": 288.3999,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 26793.6,
+          "ci95_low": 26630.7607,
+          "ci95_high": 26956.4393,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 286.2,
+          "ci95_low": 283.5086,
+          "ci95_high": 288.8914,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 21.8123,
+            "ci95_low": 12.2875,
+            "ci95_high": 31.3371,
+            "n": 5
+          },
+          "mean": {
+            "mean": 4.6335,
+            "ci95_low": 3.7375,
+            "ci95_high": 5.5294,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.7185,
+            "ci95_low": 3.1662,
+            "ci95_high": 4.2708,
+            "n": 5
+          },
+          "p95": {
+            "mean": 9.2483,
+            "ci95_low": 5.6253,
+            "ci95_high": 12.8713,
+            "n": 5
+          },
+          "p99": {
+            "mean": 14.0604,
+            "ci95_low": 8.4808,
+            "ci95_high": 19.6401,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "threaded-attack-ip-limit",
+      "config": {
+        "model": "threaded",
+        "slow": 500,
+        "header_timeout": 3600,
+        "per_ip": 64
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 1.2,
+            "ci95_low": 0.0,
+            "ci95_high": 3.4208,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 0.6,
+            "ci95_low": 0.0,
+            "ci95_high": 1.7104,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 4362.6,
+            "ci95_low": 3894.9057,
+            "ci95_high": 4830.2943,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 4963.6,
+            "ci95_low": 4378.6766,
+            "ci95_high": 5548.5234,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 1.2,
+            "ci95_low": 0.0,
+            "ci95_high": 3.4208,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 34.4097,
+            "ci95_low": 17.7131,
+            "ci95_high": 51.1064,
+            "n": 5
+          },
+          "mean": {
+            "mean": 17.9724,
+            "ci95_low": 15.115,
+            "ci95_high": 20.8298,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 17.6814,
+            "ci95_low": 15.3967,
+            "ci95_high": 19.966,
+            "n": 5
+          },
+          "p95": {
+            "mean": 22.2022,
+            "ci95_low": 14.7726,
+            "ci95_high": 29.6319,
+            "n": 5
+          },
+          "p99": {
+            "mean": 27.4984,
+            "ci95_low": 16.1132,
+            "ci95_high": 38.8836,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 65.2,
+          "ci95_low": 64.6448,
+          "ci95_high": 65.7552,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 22000.8,
+          "ci95_low": 21957.5942,
+          "ci95_high": 22044.0058,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 66.0,
+          "ci95_low": 66.0,
+          "ci95_high": 66.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 8.7732,
+            "ci95_low": 0.2318,
+            "ci95_high": 17.3147,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.6321,
+            "ci95_low": 2.7834,
+            "ci95_high": 4.4809,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.3761,
+            "ci95_low": 2.9795,
+            "ci95_high": 3.7728,
+            "n": 5
+          },
+          "p95": {
+            "mean": 4.9299,
+            "ci95_low": 2.3126,
+            "ci95_high": 7.5472,
+            "n": 5
+          },
+          "p99": {
+            "mean": 8.4219,
+            "ci95_low": 0.0511,
+            "ci95_high": 16.7928,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "threaded-attack-both",
+      "config": {
+        "model": "threaded",
+        "slow": 500,
+        "header_timeout": 5,
+        "per_ip": 64
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.2,
+            "ci95_low": 0.0,
+            "ci95_high": 0.7552,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 1.2,
+            "ci95_low": 0.0,
+            "ci95_high": 2.56,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 0.6,
+            "ci95_low": 0.0,
+            "ci95_high": 1.28,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 4780.6,
+            "ci95_low": 4400.5083,
+            "ci95_high": 5160.6917,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 4830.8,
+            "ci95_low": 4347.9648,
+            "ci95_high": 5313.6352,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 1.8,
+            "ci95_low": 0.1813,
+            "ci95_high": 3.4187,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 39.4197,
+            "ci95_low": 12.005,
+            "ci95_high": 66.8344,
+            "n": 5
+          },
+          "mean": {
+            "mean": 17.0095,
+            "ci95_low": 15.5718,
+            "ci95_high": 18.4471,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 16.4678,
+            "ci95_low": 16.1659,
+            "ci95_high": 16.7697,
+            "n": 5
+          },
+          "p95": {
+            "mean": 21.8274,
+            "ci95_low": 13.2457,
+            "ci95_high": 30.4092,
+            "n": 5
+          },
+          "p99": {
+            "mean": 28.9131,
+            "ci95_low": 9.8068,
+            "ci95_high": 48.0193,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 64.8,
+          "ci95_low": 64.2448,
+          "ci95_high": 65.3552,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 22356.8,
+          "ci95_low": 22270.6885,
+          "ci95_high": 22442.9115,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 66.0,
+          "ci95_low": 66.0,
+          "ci95_high": 66.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 4.6232,
+            "ci95_low": 3.8223,
+            "ci95_high": 5.4241,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.1642,
+            "ci95_low": 3.1039,
+            "ci95_high": 3.2245,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.1421,
+            "ci95_low": 3.0881,
+            "ci95_high": 3.196,
+            "n": 5
+          },
+          "p95": {
+            "mean": 3.5516,
+            "ci95_low": 3.3555,
+            "ci95_high": 3.7478,
+            "n": 5
+          },
+          "p99": {
+            "mean": 4.1735,
+            "ci95_low": 3.1666,
+            "ci95_high": 5.1804,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-baseline",
+      "config": {
+        "model": "async",
+        "slow": 0,
+        "header_timeout": 5,
+        "per_ip": 64
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 700.0,
+            "ci95_low": 700.0,
+            "ci95_high": 700.0,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 500.0,
+            "ci95_low": 500.0,
+            "ci95_high": 500.0,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 29.1451,
+            "ci95_low": 18.6831,
+            "ci95_high": 39.6071,
+            "n": 5
+          },
+          "mean": {
+            "mean": 17.3896,
+            "ci95_low": 15.8808,
+            "ci95_high": 18.8984,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 17.488,
+            "ci95_low": 16.7306,
+            "ci95_high": 18.2454,
+            "n": 5
+          },
+          "p95": {
+            "mean": 19.3613,
+            "ci95_low": 18.0703,
+            "ci95_high": 20.6524,
+            "n": 5
+          },
+          "p99": {
+            "mean": 24.2176,
+            "ci95_low": 19.6765,
+            "ci95_high": 28.7588,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 24492.8,
+          "ci95_low": 24436.355,
+          "ci95_high": 24549.245,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 3.0,
+          "ci95_low": 3.0,
+          "ci95_high": 3.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 4.8758,
+            "ci95_low": 3.6245,
+            "ci95_high": 6.1271,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.204,
+            "ci95_low": 3.0922,
+            "ci95_high": 3.3158,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.2138,
+            "ci95_low": 3.1422,
+            "ci95_high": 3.2855,
+            "n": 5
+          },
+          "p95": {
+            "mean": 3.5002,
+            "ci95_low": 3.4048,
+            "ci95_high": 3.5957,
+            "n": 5
+          },
+          "p99": {
+            "mean": 3.9833,
+            "ci95_low": 3.3326,
+            "ci95_high": 4.6341,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-attack-no-defence",
+      "config": {
+        "model": "async",
+        "slow": 500,
+        "header_timeout": 3600,
+        "per_ip": 5000
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 314.8,
+          "ci95_low": 299.0868,
+          "ci95_high": 330.5132,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 286.4,
+          "ci95_low": 265.449,
+          "ci95_high": 307.351,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 1.4,
+            "ci95_low": 0.0,
+            "ci95_high": 3.4774,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 0.6,
+            "ci95_low": 0.0,
+            "ci95_high": 1.7104,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 5813.2,
+            "ci95_low": 5444.2494,
+            "ci95_high": 6182.1506,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 6453.8,
+            "ci95_low": 5974.0116,
+            "ci95_high": 6933.5884,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 1.4,
+            "ci95_low": 0.0,
+            "ci95_high": 3.4774,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 23.8435,
+            "ci95_low": 21.3452,
+            "ci95_high": 26.3417,
+            "n": 5
+          },
+          "mean": {
+            "mean": 17.4943,
+            "ci95_low": 16.433,
+            "ci95_high": 18.5557,
+            "n": 5
+          },
+          "n": {
+            "mean": 28.4,
+            "ci95_low": 23.1623,
+            "ci95_high": 33.6377,
+            "n": 5
+          },
+          "p50": {
+            "mean": 17.3221,
+            "ci95_low": 16.238,
+            "ci95_high": 18.4063,
+            "n": 5
+          },
+          "p95": {
+            "mean": 22.7305,
+            "ci95_low": 20.4141,
+            "ci95_high": 25.047,
+            "n": 5
+          },
+          "p99": {
+            "mean": 23.8435,
+            "ci95_low": 21.3452,
+            "ci95_high": 26.3417,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 401.0,
+          "ci95_low": 401.0,
+          "ci95_high": 401.0,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 27603.2,
+          "ci95_low": 27573.3222,
+          "ci95_high": 27633.0778,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 3.0,
+          "ci95_low": 3.0,
+          "ci95_high": 3.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 3.4919,
+            "ci95_low": 3.3801,
+            "ci95_high": 3.6038,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.1214,
+            "ci95_low": 3.0496,
+            "ci95_high": 3.1931,
+            "n": 5
+          },
+          "n": {
+            "mean": 28.4,
+            "ci95_low": 23.1623,
+            "ci95_high": 33.6377,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.1641,
+            "ci95_low": 3.1151,
+            "ci95_high": 3.2131,
+            "n": 5
+          },
+          "p95": {
+            "mean": 3.435,
+            "ci95_low": 3.3185,
+            "ci95_high": 3.5515,
+            "n": 5
+          },
+          "p99": {
+            "mean": 3.4919,
+            "ci95_low": 3.3801,
+            "ci95_high": 3.6038,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 28.4,
+          "ci95_low": 23.1623,
+          "ci95_high": 33.6377,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 28.4,
+          "ci95_low": 23.1623,
+          "ci95_high": 33.6377,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-attack-header-timeout",
+      "config": {
+        "model": "async",
+        "slow": 500,
+        "header_timeout": 5,
+        "per_ip": 5000
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.4,
+            "ci95_low": 0.0,
+            "ci95_high": 1.08,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 2.4,
+            "ci95_low": 0.3226,
+            "ci95_high": 4.4774,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 1.2,
+            "ci95_low": 0.1613,
+            "ci95_high": 2.2387,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 5184.4,
+            "ci95_low": 4651.0506,
+            "ci95_high": 5717.7494,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 3534.2,
+            "ci95_low": 3187.9032,
+            "ci95_high": 3880.4968,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 2.8,
+            "ci95_low": 0.0,
+            "ci95_high": 5.631,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 40.5758,
+            "ci95_low": 0.0,
+            "ci95_high": 81.5817,
+            "n": 5
+          },
+          "mean": {
+            "mean": 18.0233,
+            "ci95_low": 16.7546,
+            "ci95_high": 19.292,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 17.39,
+            "ci95_low": 16.9398,
+            "ci95_high": 17.8401,
+            "n": 5
+          },
+          "p95": {
+            "mean": 20.8255,
+            "ci95_low": 19.2782,
+            "ci95_high": 22.3727,
+            "n": 5
+          },
+          "p99": {
+            "mean": 31.4144,
+            "ci95_low": 10.7789,
+            "ci95_high": 52.0498,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 290.6,
+          "ci95_low": 284.6074,
+          "ci95_high": 296.5926,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 26892.0,
+          "ci95_low": 26841.602,
+          "ci95_high": 26942.398,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 3.0,
+          "ci95_low": 3.0,
+          "ci95_high": 3.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 4.989,
+            "ci95_low": 3.4618,
+            "ci95_high": 6.5163,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.1682,
+            "ci95_low": 3.1041,
+            "ci95_high": 3.2323,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.107,
+            "ci95_low": 3.0499,
+            "ci95_high": 3.1641,
+            "n": 5
+          },
+          "p95": {
+            "mean": 3.6233,
+            "ci95_low": 3.3325,
+            "ci95_high": 3.9142,
+            "n": 5
+          },
+          "p99": {
+            "mean": 4.4107,
+            "ci95_low": 3.7174,
+            "ci95_high": 5.104,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-attack-ip-limit",
+      "config": {
+        "model": "async",
+        "slow": 500,
+        "header_timeout": 3600,
+        "per_ip": 64
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 1.8,
+            "ci95_low": 0.0,
+            "ci95_high": 4.3442,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 0.8,
+            "ci95_low": 0.0,
+            "ci95_high": 1.8387,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 4372.4,
+            "ci95_low": 4045.7395,
+            "ci95_high": 4699.0605,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 4978.6,
+            "ci95_low": 4569.85,
+            "ci95_high": 5387.35,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 1.8,
+            "ci95_low": 0.0,
+            "ci95_high": 4.3442,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 42.251,
+            "ci95_low": 13.6264,
+            "ci95_high": 70.8755,
+            "n": 5
+          },
+          "mean": {
+            "mean": 17.7669,
+            "ci95_low": 17.3592,
+            "ci95_high": 18.1745,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 17.4314,
+            "ci95_low": 17.0257,
+            "ci95_high": 17.8372,
+            "n": 5
+          },
+          "p95": {
+            "mean": 21.0233,
+            "ci95_low": 19.6032,
+            "ci95_high": 22.4435,
+            "n": 5
+          },
+          "p99": {
+            "mean": 24.9495,
+            "ci95_low": 23.5913,
+            "ci95_high": 26.3078,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 65.4,
+          "ci95_low": 64.72,
+          "ci95_high": 66.08,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 25032.8,
+          "ci95_low": 24997.2672,
+          "ci95_high": 25068.3328,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 3.0,
+          "ci95_low": 3.0,
+          "ci95_high": 3.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 5.673,
+            "ci95_low": 3.8405,
+            "ci95_high": 7.5055,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.2157,
+            "ci95_low": 3.1259,
+            "ci95_high": 3.3055,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.1305,
+            "ci95_low": 3.0959,
+            "ci95_high": 3.1651,
+            "n": 5
+          },
+          "p95": {
+            "mean": 3.8906,
+            "ci95_low": 3.5863,
+            "ci95_high": 4.1949,
+            "n": 5
+          },
+          "p99": {
+            "mean": 5.2409,
+            "ci95_low": 3.8187,
+            "ci95_high": 6.663,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-attack-both",
+      "config": {
+        "model": "async",
+        "slow": 500,
+        "header_timeout": 5,
+        "per_ip": 64
+      },
+      "repetitions": 5,
+      "metrics": {
+        "attempts": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "busy_replies": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        },
+        "counters": {
+          "TcpExtDelayedACKs": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenDrops": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtListenOverflows": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesFailed": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesRecv": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtSyncookiesSent": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDoCookies": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPReqQFullDrop": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "n": 5
+          },
+          "TcpExtTCPSynRetrans": {
+            "mean": 2.2,
+            "ci95_low": 0.84,
+            "ci95_high": 3.56,
+            "n": 5
+          },
+          "TcpExtTCPTimeouts": {
+            "mean": 1.0,
+            "ci95_low": 0.1222,
+            "ci95_high": 1.8778,
+            "n": 5
+          },
+          "TcpInSegs": {
+            "mean": 4650.4,
+            "ci95_low": 4457.5237,
+            "ci95_high": 4843.2763,
+            "n": 5
+          },
+          "TcpOutSegs": {
+            "mean": 4671.8,
+            "ci95_low": 4404.9393,
+            "ci95_high": 4938.6607,
+            "n": 5
+          },
+          "TcpRetransSegs": {
+            "mean": 2.4,
+            "ci95_low": 0.9845,
+            "ci95_high": 3.8155,
+            "n": 5
+          }
+        },
+        "login_ms": {
+          "max": {
+            "mean": 50.0875,
+            "ci95_low": 8.2475,
+            "ci95_high": 91.9275,
+            "n": 5
+          },
+          "mean": {
+            "mean": 18.2551,
+            "ci95_low": 17.1949,
+            "ci95_high": 19.3152,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 17.355,
+            "ci95_low": 16.992,
+            "ci95_high": 17.718,
+            "n": 5
+          },
+          "p95": {
+            "mean": 22.8914,
+            "ci95_low": 19.9145,
+            "ci95_high": 25.8683,
+            "n": 5
+          },
+          "p99": {
+            "mean": 35.0948,
+            "ci95_low": 9.7438,
+            "ci95_high": 60.4459,
+            "n": 5
+          }
+        },
+        "peak_established": {
+          "mean": 65.2,
+          "ci95_low": 64.6448,
+          "ci95_high": 65.7552,
+          "n": 5
+        },
+        "peak_rss_kb": {
+          "mean": 25017.6,
+          "ci95_low": 24973.5184,
+          "ci95_high": 25061.6816,
+          "n": 5
+        },
+        "peak_threads": {
+          "mean": 3.0,
+          "ci95_low": 3.0,
+          "ci95_high": 3.0,
+          "n": 5
+        },
+        "requested": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "setup_ms": {
+          "max": {
+            "mean": 6.526,
+            "ci95_low": 5.1165,
+            "ci95_high": 7.9356,
+            "n": 5
+          },
+          "mean": {
+            "mean": 3.2418,
+            "ci95_low": 3.1645,
+            "ci95_high": 3.319,
+            "n": 5
+          },
+          "n": {
+            "mean": 100.0,
+            "ci95_low": 100.0,
+            "ci95_high": 100.0,
+            "n": 5
+          },
+          "p50": {
+            "mean": 3.156,
+            "ci95_low": 3.1095,
+            "ci95_high": 3.2025,
+            "n": 5
+          },
+          "p95": {
+            "mean": 3.8643,
+            "ci95_low": 3.4453,
+            "ci95_high": 4.2833,
+            "n": 5
+          },
+          "p99": {
+            "mean": 5.2441,
+            "ci95_low": 4.4823,
+            "ci95_high": 6.0059,
+            "n": 5
+          }
+        },
+        "succeeded": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        },
+        "success_pct": {
+          "mean": 100.0,
+          "ci95_low": 100.0,
+          "ci95_high": 100.0,
+          "n": 5
+        }
+      }
+    }
+  ]
+}

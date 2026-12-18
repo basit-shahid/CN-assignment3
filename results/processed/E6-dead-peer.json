@@ -1,0 +1,143 @@
+{
+  "method": "mean and 95% Student-t interval over 5 seeded repetitions",
+  "groups": [
+    {
+      "label": "threaded-keepalive-only",
+      "config": {
+        "model": "threaded",
+        "keepalive": "on",
+        "read_timeout": 80
+      },
+      "repetitions": 5,
+      "metrics": {
+        "server_detects_dead_peer_s": {
+          "mean": 5.6734,
+          "ci95_low": 5.6289,
+          "ci95_high": 5.7179,
+          "n": 5
+        },
+        "still_half_open": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "threaded-app-timeout-only",
+      "config": {
+        "model": "threaded",
+        "keepalive": "off",
+        "read_timeout": 30
+      },
+      "repetitions": 5,
+      "metrics": {
+        "server_detects_dead_peer_s": {
+          "mean": 29.5043,
+          "ci95_low": 29.3248,
+          "ci95_high": 29.6837,
+          "n": 5
+        },
+        "still_half_open": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "threaded-neither-within-60s",
+      "config": {
+        "model": "threaded",
+        "keepalive": "off",
+        "read_timeout": 80
+      },
+      "repetitions": 5,
+      "metrics": {
+        "server_detects_dead_peer_s": {
+          "mean": 79.612,
+          "ci95_low": 79.5903,
+          "ci95_high": 79.6337,
+          "n": 5
+        },
+        "still_half_open": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-keepalive-only",
+      "config": {
+        "model": "async",
+        "keepalive": "on",
+        "read_timeout": 80
+      },
+      "repetitions": 5,
+      "metrics": {
+        "server_detects_dead_peer_s": {
+          "mean": 5.6795,
+          "ci95_low": 5.6277,
+          "ci95_high": 5.7314,
+          "n": 5
+        },
+        "still_half_open": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-app-timeout-only",
+      "config": {
+        "model": "async",
+        "keepalive": "off",
+        "read_timeout": 30
+      },
+      "repetitions": 5,
+      "metrics": {
+        "server_detects_dead_peer_s": {
+          "mean": 29.5549,
+          "ci95_low": 29.5251,
+          "ci95_high": 29.5848,
+          "n": 5
+        },
+        "still_half_open": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        }
+      }
+    },
+    {
+      "label": "async-neither-within-60s",
+      "config": {
+        "model": "async",
+        "keepalive": "off",
+        "read_timeout": 80
+      },
+      "repetitions": 5,
+      "metrics": {
+        "server_detects_dead_peer_s": {
+          "mean": 79.6005,
+          "ci95_low": 79.5697,
+          "ci95_high": 79.6314,
+          "n": 5
+        },
+        "still_half_open": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 5
+        }
+      }
+    }
+  ]
+}
