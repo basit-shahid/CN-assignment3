@@ -74,6 +74,18 @@ async def timed_request(client, message, records, student_id, kind):
     return response
 
 
+def response_fairness(records, clients):
+    """Jain index over client mean response times, only for complete cohorts."""
+    times = {}
+    for row in records:
+        times.setdefault(row["student_id"], []).append(row["latency_seconds"])
+    if not clients or len(times) != clients:
+        return None
+    means = [statistics.fmean(samples) for samples in times.values()]
+    squares = sum(x*x for x in means)
+    return sum(means)**2 / (clients * squares) if squares else None
+
+
 async def run_clients(port, clients, ramp_seconds, saves, max_inflight, seed,
                       exam_duration_seconds, submit_before_deadline,
                       save_interval, heartbeat_interval, disconnect_rate, source_ip_count,
@@ -177,6 +189,7 @@ async def run_clients(port, clients, ramp_seconds, saves, max_inflight, seed,
     output.write_text("".join(json.dumps(row) + "\n" for row in records),
                       encoding="utf-8")
     return {"requested_clients": clients,
+            "jain_response": None if failures else response_fairness(records, clients),
             "successful_clients": clients - len(failures),
             "failed_clients": len(failures), "failures": failures,
             "reconnects": reconnects,
@@ -225,6 +238,11 @@ def process_rss_kb(pid):
 def sample_peak_rss(pids, stop, peaks):
     while True:
         for label, pid in pids.items():
+            try:
+                count = len(os.listdir(f"/proc/{pid}/fd"))
+                peaks[label + "_fds"] = max(peaks.get(label + "_fds", 0), count)
+            except OSError:
+                pass
             rss = process_rss_kb(pid)
             if rss is not None:
                 peaks[label] = max(peaks.get(label, 0), rss)
@@ -302,6 +320,7 @@ def run_one(model, clients, ramp_seconds, saves, max_inflight, rep, seed,
                        "workload": workload,
                        "repetition": rep, "seed": seed, "server_cpu_seconds":
                        cpu_after - cpu_before if cpu_before is not None and cpu_after is not None else None,
+                       "peak_server_fds": peaks.get("server_fds"),
                        "peak_server_rss_kb": peaks.get("server"),
                        "peak_loadgen_rss_kb": peaks.get("load_generator"),
                        "wall_seconds": elapsed, "started_at_utc": datetime.now(timezone.utc).isoformat()})

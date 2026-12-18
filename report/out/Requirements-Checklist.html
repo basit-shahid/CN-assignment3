@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Requirements checklist</title>
+<style>
+@page { size: A4; margin: 20mm 19mm 20mm 19mm;
+  @top-left { content: "COMSATS University Islamabad"; font: 8.5pt 'DejaVu Sans', sans-serif; color:#555 }
+  @top-right { content: "Computer Networks, Assignment 3"; font: 8.5pt 'DejaVu Sans', sans-serif; color:#555 }
+  @bottom-left { content: "Online Exam Server"; font: 8.5pt 'DejaVu Sans', sans-serif; color:#555 }
+  @bottom-center { content: counter(page); font: 8.5pt 'DejaVu Sans', sans-serif; color:#555 }
+  @bottom-right { content: string(doc); font: 8.5pt 'DejaVu Sans', sans-serif; color:#555 } }
+@page :first { @top-left { content: none } @top-right { content: none }
+  @bottom-left { content: none } @bottom-center { content: none } @bottom-right { content: none } }
+body { font: 9.8pt/1.36 'DejaVu Serif', 'Liberation Serif', serif; color: #111; string-set: doc attr(data-doc) }
+h1 { font: bold 14pt 'DejaVu Sans', sans-serif; margin: 12pt 0 5pt; break-after: avoid }
+h2 { font: bold 11.5pt 'DejaVu Sans', sans-serif; margin: 9pt 0 3pt; break-after: avoid; color:#123 }
+h3 { font: bold 10.5pt 'DejaVu Sans', sans-serif; margin: 9pt 0 3pt; break-after: avoid }
+p { margin: 0 0 6pt; text-align: justify; hyphens: auto }
+.section { break-before: auto } .first { break-before: page }
+table { border-collapse: collapse; width: 100%; margin: 3pt 0 7pt; font: 8.1pt/1.25 'DejaVu Sans', sans-serif; break-inside: avoid }
+caption { caption-side: top; font: bold 8.8pt 'DejaVu Sans', sans-serif; text-align: left; padding-bottom: 3pt }
+th { background: #e9eef3; text-align: left; padding: 2.4pt 4pt; border-bottom: 1px solid #789 }
+td { padding: 1.8pt 4pt; border-bottom: 1px solid #dde; vertical-align: top }
+.ci { color: #567; font-size: 7.6pt; white-space: nowrap }
+figure { margin: 4pt 0 9pt; break-inside: avoid }
+figcaption { font: 8.6pt 'DejaVu Sans', sans-serif; color: #333; margin-top: 2pt }
+svg text { font-family: 'DejaVu Sans', sans-serif }
+.grid { stroke: #ddd } .tick { font-size: 9px; fill: #555 } .lab { font-size: 10px; fill: #222 }
+.val { font-size: 9.5px; fill: #222 } .wh { stroke: #222; stroke-width: 1.3 }
+.mark { stroke: #c00; stroke-width: 2.2 }
+.c1 { fill: #3b6ea5 } .c2 { fill: #93b5d9 } .c3 { fill: #d08b3a } .c4 { fill: #f0c48a } .c5 { fill: #6a9a5b }
+pre { font: 7.8pt/1.25 'DejaVu Sans Mono', monospace; background: #f6f7f9; padding: 5pt 7pt; margin: 4pt 0 8pt; break-inside: avoid; white-space: pre }
+.cover { text-align: center; padding-top: 30mm; font-family: 'DejaVu Sans', sans-serif }
+.cover .uni { font-size: 15pt; font-weight: bold; letter-spacing: 1px }
+.cover .kind { font-size: 13pt; margin-top: 22mm; letter-spacing: 2px }
+.cover .title { font-size: 21pt; font-weight: bold; margin-top: 16mm }
+.cover .sub { font-size: 13pt; margin-top: 3mm }
+.cover .course { font-size: 11.5pt; margin-top: 6mm }
+.cover .who { margin-top: 24mm; font-size: 11pt; line-height: 1.7 }
+.cover .small { font-size: 9.5pt; color: #444 }
+.note { font: 8.8pt/1.35 'DejaVu Sans', sans-serif; background: #f4f6f0; border-left: 3px solid #6a9a5b; padding: 4pt 7pt; margin: 4pt 0 8pt }
+ul { margin: 0 0 6pt 14pt; padding: 0 } li { margin: 0 0 2pt }
+.sig td { height: 30pt; border-bottom: 1px solid #333 }
+.small { font-size: 8.8pt }
+</style></head><body data-doc="Requirements checklist"><h1>Deliverables and requirements checklist</h1><p>Aizaz Noor · SP25-BSE-013 / Abdul Basit Shahid · SP25-BSE-001</p><table class=""><caption>Table 1. Submission inventory</caption><thead><tr><th>Item</th><th>Status</th><th>Evidence or action</th></tr></thead><tbody><tr><td>D1</td><td>Done</td><td>Proposal with stakeholder matrix, architecture, plan and risks</td></tr><tr><td>D2</td><td>Done</td><td>Source, tests, lab scripts and Git history (branch feat/e6-e8-transport-evidence)</td></tr><tr><td>D3</td><td>Done</td><td>Raw per-client records, server logs, nstat, ss, samples and 59 packet captures for E2–E8; earlier E1–E5 raw logs; processed summaries</td></tr><tr><td>D4</td><td>Done</td><td>Final report, 11 sections, results for E1–E8 with 95% intervals and analytical model</td></tr><tr><td>D5</td><td>To do live</td><td>Demo and viva: both members present and explain code and results</td></tr><tr><td>D6</td><td>Sign</td><td>Both members must sign and date the undertaking</td></tr></tbody></table><table class=""><caption>Table 2. Experiments</caption><thead><tr><th>ID</th><th>Status</th><th>Evidence</th></tr></thead><tbody><tr><td>E1</td><td>Done</td><td>100–2,000 clients, both models; resources at 2,000 from E3 samples</td></tr><tr><td>E2</td><td>Done</td><td>Backlog 16/128/1,024, somaxconn clamp, windows 1/10/60 s, 30% SYN loss</td></tr><tr><td>E3</td><td>Done (target not met)</td><td>2,000 submits in 5 s; NODELAY on/off; flush each save vs group commit</td></tr><tr><td>E4</td><td>Done</td><td>Persistent vs per-request, client vs server close, port exhaustion, fin_timeout 60 vs 10 s</td></tr><tr><td>E5</td><td>Done</td><td>5% unstable clients, SIGKILL and restart, backoff vs none, durability check</td></tr><tr><td>E6</td><td>Done</td><td>Campus, broadband and mobile paths; per-group Jain; dead-peer detection three ways</td></tr><tr><td>E7</td><td>Done (isolated lab)</td><td>SYN flood cookies on/off, slow clients and defences, NAT side effect</td></tr><tr><td>E8</td><td>Done</td><td>Nagle and delayed ACK, socket buffers, CUBIC vs Reno on a 60 KB paper</td></tr></tbody></table><table class=""><caption>Table 3. Functional requirements</caption><thead><tr><th>Function</th><th>Status</th><th>Coverage</th></tr></thead><tbody><tr><td>F1–F2</td><td>Tested</td><td>Framing, six message types, split and coalesced frames</td></tr><tr><td>F3–F5</td><td>Tested</td><td>Resume, sequence numbers, duplicate handling, commit before ACK, crash recovery</td></tr><tr><td>F6–F7</td><td>Tested</td><td>V1 and V3; header, read and keepalive timeouts measured in E6 and E7</td></tr><tr><td>F8</td><td>Tested</td><td>Connection, in-flight, per-IP and per-token limits; BUSY and backoff; NAT effect in E7</td></tr><tr><td>F9</td><td>Tested</td><td>Counters, latency distributions, descriptor/thread/memory/queue samples</td></tr><tr><td>F10</td><td>Tested</td><td>Ramps, deadline window, heartbeats, disconnects, slow clients, heterogeneous paths</td></tr></tbody></table></body></html>

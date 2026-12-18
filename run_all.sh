@@ -39,10 +39,14 @@ RAW_ROOT="results/raw/reproduction-$RUN_ID"
 mkdir -p "$RAW_ROOT"
 {
     echo "run_id=$RUN_ID"
-    echo "commit=$(git rev-parse --short HEAD)"
-    echo "branch=$(git branch --show-current)"
-    echo "working_tree:"
-    git status --short --branch
+    if [[ -e .git ]] && git rev-parse --verify HEAD >/dev/null 2>&1; then
+        echo "commit=$(git rev-parse --short HEAD)"
+        echo "branch=$(git branch --show-current)"
+        echo "working_tree:"
+        git status --short --branch
+    else
+        echo "Source archive without Git metadata"
+    fi
     echo "python=$(python3 --version 2>&1)"
     echo "kernel=$(uname -a)"
     echo "ulimit_n=$(ulimit -n)"
@@ -80,7 +84,7 @@ run_capture crash-recovery \
 echo "Running E1 concurrency..."
 run_capture E1-concurrency \
     python3 -m experiments.load_measure --models threaded async \
-      --clients 100 500 1000 2000 --ramp-seconds 1 --saves 3 \
+      --clients 100 500 1000 2000 --ramp-seconds 1 --saves 3 --save-interval 1 \
       --source-ip-count 64 --max-inflight 2000 --repetitions 5 \
       --output "$RAW_ROOT/E1-concurrency/load"
 analyze_load_run E1-concurrency

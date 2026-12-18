@@ -18,8 +18,13 @@ from .config import (
     TCP_KEEPALIVE_IDLE_SECONDS,
     TCP_KEEPALIVE_INTERVAL_SECONDS,
     TCP_NODELAY_DEFAULT,
+    MAX_CONNECTIONS,
+    MAX_INFLIGHT_REQUESTS,
+    PER_SESSION_CONNECTION_LIMIT,
+    PRELOGIN_PER_IP_LIMIT,
 )
 from .limits import Limits
+from .paper import padded_paper
 from .metrics import Metrics
 from .protocol import FrameDecoder, ProtocolError, encode_message
 from .session import ExamClosed, SessionManager
@@ -53,6 +58,7 @@ class AsyncExamTCPServer:
         demo_password=DEMO_PASSWORD,
         limits=None,
         batch_window_seconds=0.005,
+        max_batch_size=100,
         header_timeout_seconds=HEADER_TIMEOUT_SECONDS,
         listen_backlog=LISTEN_BACKLOG,
         tcp_nodelay=TCP_NODELAY_DEFAULT,
@@ -97,6 +103,7 @@ class AsyncExamTCPServer:
         self.sessions = None
         self.metrics = Metrics()
         self.batch_window_seconds = batch_window_seconds
+        self.max_batch_size = max_batch_size
         self.save_writer = None
         self._listener = None
         self._client_tasks = set()
@@ -114,6 +121,7 @@ class AsyncExamTCPServer:
         self.save_writer = AsyncSaveWriter(
             self.store, batch_window_seconds=self.batch_window_seconds,
             max_pending=self.limits.max_inflight,
+            max_batch_size=self.max_batch_size,
         )
         if self.metrics_path is not None:
             self.metrics.start_csv_writer(self.metrics_path)
@@ -418,6 +426,11 @@ async def _run_server(args):
         metrics_path=None if args.no_metrics else args.metrics_path,
         exam_duration_seconds=args.exam_duration,
         demo_password=args.demo_password,
+        limits=Limits(args.max_connections, args.max_inflight,
+                      args.prelogin_per_ip, args.per_session),
+        paper=padded_paper(PAPER, args.paper_pad_bytes),
+        batch_window_seconds=args.batch_window_ms / 1000.0,
+        max_batch_size=args.max_batch_size,
         header_timeout_seconds=args.header_timeout_seconds,
         listen_backlog=args.backlog,
         tcp_nodelay=args.tcp_nodelay == "on",
@@ -458,6 +471,15 @@ def main():
     parser.add_argument("--keepalive-interval-seconds", type=int,
                         default=TCP_KEEPALIVE_INTERVAL_SECONDS)
     parser.add_argument("--keepalive-count", type=int, default=TCP_KEEPALIVE_COUNT)
+    parser.add_argument("--max-connections", type=int, default=MAX_CONNECTIONS)
+    parser.add_argument("--max-inflight", type=int, default=MAX_INFLIGHT_REQUESTS)
+    parser.add_argument("--prelogin-per-ip", type=int, default=PRELOGIN_PER_IP_LIMIT)
+    parser.add_argument("--per-session", type=int, default=PER_SESSION_CONNECTION_LIMIT)
+    parser.add_argument("--paper-pad-bytes", type=int, default=0,
+                        help="pad the question paper to study large downloads")
+    parser.add_argument("--batch-window-ms", type=float, default=5.0,
+                        help="group-commit window; 0 with --max-batch-size 1 is per-save flush")
+    parser.add_argument("--max-batch-size", type=int, default=100)
     args = parser.parse_args()
     if args.backlog < 1:
         parser.error("--backlog must be at least 1")
