@@ -20,7 +20,7 @@ The complete last sanity capture was saved locally at `results/raw/ubuntu-sanity
 - `python3 -m compileall -q exam loadgen experiments analysis`: passed.
 - Bash syntax checks for `experiments/linux_sanity.sh`, `experiments/linux_capture.sh`, and `labnet/with_profile.sh`: passed.
 - Ubuntu rerun on 2026-12-13: all 36 unit tests passed with zero failures/errors and clean process exit after listener shutdown was fixed. See `docs/validation.md` for commands and current integration results.
-- Threaded and asyncio servers both passed the Linux SIGKILL crash/recovery experiment; see [Phase 3 notes](phase3.md) and the ignored `results/crash-recovery/` artifacts.
+- Threaded and asyncio servers both passed the Linux SIGKILL crash/recovery experiment (`experiments/phase3_crash_recovery.py`); see the ignored `results/crash-recovery/` artifacts.
 - E1–E5 measured on Ubuntu; processed five-repetition summaries are in `results/processed/`, with raw logs/indexes under ignored `results/raw/`.
 
 ## Limits on remaining Linux evidence
@@ -41,7 +41,7 @@ loopback qdisc query failed with `Operation not permitted`; no qdisc or sysctl
 was changed. The validation commands used loopback only.
 
 - `python3 -m compileall -q exam loadgen experiments analysis`: passed.
-- `bash -n run_all.sh run_linux_container.sh experiments/linux_sanity.sh experiments/linux_capture.sh labnet/with_profile.sh labnet/e6_namespaces.sh`: passed.
+- `bash -n run_all.sh experiments/linux_sanity.sh experiments/linux_capture.sh labnet/with_profile.sh labnet/e6_namespaces.sh labnet/run_lab.sh`: passed.
 - `--help` checks passed for the analytical model calculator, fairness analyzer
   and aggregator, keep-alive probe, slow-client probe, and `run_all.sh`.
 - The bounded slow-client probe ran against the local asyncio server with a

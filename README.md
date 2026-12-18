@@ -8,7 +8,7 @@ Develop and run logic checks on Windows if convenient. All performance measureme
 
 ## Final report and validation
 
-See [the final report](docs/final-report.md) for measured findings, analysis, calculations, and remaining evidence limits. [The validation record](docs/validation.md) lists checks and rerun commands.
+The final report (D4), contribution statement (D6) and checklist are generated from the measured results by `python3 report/build_docs.py && bash report/to_pdf.sh`. [The validation record](docs/validation.md) lists checks and rerun commands.
 
 ## Project layout
 
@@ -57,13 +57,12 @@ The script requires an open-file limit of at least 4096 and writes a
 timestamped raw run under git-ignored `results/raw/`. Archive that directory
 separately for D3. It runs the unit suite and captures Linux state, but does
 not automatically run E6 or E7: E6 needs the isolated namespace setup, while
-E7 requires the signed ethics undertaking and isolated security lab. See
-`docs/phase7.md` and `docs/phase8-security.md` before those steps.
+E7 requires the signed ethics undertaking and isolated security lab. The full
+E2–E8 lab sweep runs with `bash labnet/run_lab.sh python3 -m experiments.lab.run_all_lab`.
 
 Processed, reviewed summaries belong in `results/processed/` and are committed.
-See `docs/linux-results.md`, `docs/progress.md`, and `docs/report-outline.md`
-for the current evidence status and report structure. Do not describe planned
-or unvalidated experiments as completed.
+See `docs/linux-results.md` for the current evidence status. Do not describe
+planned or unvalidated experiments as completed.
 
 ### E8 small-paper comparison
 Run `bash experiments/tcp_tuning.sh` from the checkout on the measurement

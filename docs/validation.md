@@ -18,7 +18,7 @@ The first validation run exposed two issues: the threaded listener test threads 
 - **Asyncio heartbeat:** 16-second simulated student session; one 15-second HEARTBEAT ACK and final SUBMIT ACK succeeded.
 - **Threaded heartbeat:** same 16-second workload; one HEARTBEAT ACK and final SUBMIT ACK succeeded; server thread stopped cleanly.
 - **Linux crash recovery:** re-run on 2026-12-13 passed for both models using SIGKILL; each recovered the acknowledged answer and next sequence. Detailed local evidence is under `results/crash-recovery/threaded/20261213T110607Z/` and `results/crash-recovery/async/20261213T110608Z/`, with matching server logs under `logs/`. These generated artifacts are git-ignored.
-- **Load experiments:** five-repetition E1–E5 results are summarized in `results/processed/` and interpreted in `docs/final-report.md`.
+- **Load experiments:** five-repetition E1–E8 results are summarized in `results/processed/` and interpreted in the generated final report (`report/build_docs.py`).
 
 ## Re-run commands
 
