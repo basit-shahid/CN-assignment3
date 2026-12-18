@@ -4,6 +4,8 @@ On Linux/macOS, the server is terminated with SIGKILL (the equivalent of
 `kill -9`). On Windows, Process.kill() is a logic check, not Linux evidence.
 """
 
+import json
+import sqlite3
 import os
 import argparse
 import asyncio
@@ -144,7 +146,20 @@ def run_crash_recovery_check(model="threaded"):
                 raise AssertionError("acknowledged answer was missing after restart")
             if resumed.get("next_seq") != 2:
                 raise AssertionError("sequence state was not recovered")
+            # RESUME reports IDs only. Verify the stored payload independently.
+            db = sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)
+            try:
+                rows = db.execute(
+                    "SELECT seq, answer_json FROM answers "
+                    "WHERE session_token = ? AND qid = ?", (token, "crash-q1")
+                ).fetchall()
+            finally:
+                db.close()
+            if (len(rows) != 1 or rows[0][0] != 1
+                    or json.loads(rows[0][1]) != "acknowledged answer"):
+                raise AssertionError("saved payload changed after restart")
             return {
+                "payload_verified": True,
                 "result": "PASS",
                 "model": model,
                 "acknowledged_answer_recovered": True,

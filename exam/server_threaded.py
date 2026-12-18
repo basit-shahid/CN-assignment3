@@ -21,9 +21,14 @@ from .config import (
     TCP_KEEPALIVE_IDLE_SECONDS,
     TCP_KEEPALIVE_INTERVAL_SECONDS,
     TCP_NODELAY_DEFAULT,
+    MAX_CONNECTIONS,
+    MAX_INFLIGHT_REQUESTS,
+    PER_SESSION_CONNECTION_LIMIT,
+    PRELOGIN_PER_IP_LIMIT,
 )
 from .metrics import Metrics
 from .limits import Limits
+from .paper import padded_paper
 from .protocol import FrameDecoder, ProtocolError, encode_message
 from .session import ExamClosed, SessionManager
 from .store import SequenceError, SessionClosed, SessionNotFound, Store, StoreError
@@ -439,6 +444,12 @@ def main():
     parser.add_argument("--keepalive-interval-seconds", type=int,
                         default=TCP_KEEPALIVE_INTERVAL_SECONDS)
     parser.add_argument("--keepalive-count", type=int, default=TCP_KEEPALIVE_COUNT)
+    parser.add_argument("--max-connections", type=int, default=MAX_CONNECTIONS)
+    parser.add_argument("--max-inflight", type=int, default=MAX_INFLIGHT_REQUESTS)
+    parser.add_argument("--prelogin-per-ip", type=int, default=PRELOGIN_PER_IP_LIMIT)
+    parser.add_argument("--per-session", type=int, default=PER_SESSION_CONNECTION_LIMIT)
+    parser.add_argument("--paper-pad-bytes", type=int, default=0,
+                        help="pad the question paper to study large downloads")
     args = parser.parse_args()
     if args.backlog < 1:
         parser.error("--backlog must be at least 1")
@@ -456,6 +467,9 @@ def main():
         metrics_path=None if args.no_metrics else args.metrics_path,
         exam_duration_seconds=args.exam_duration,
         demo_password=args.demo_password,
+        limits=Limits(args.max_connections, args.max_inflight,
+                      args.prelogin_per_ip, args.per_session),
+        paper=padded_paper(PAPER, args.paper_pad_bytes),
         header_timeout_seconds=args.header_timeout_seconds,
         listen_backlog=args.backlog,
         tcp_nodelay=args.tcp_nodelay == "on",
