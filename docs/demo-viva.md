@@ -67,8 +67,8 @@ successful.
 21. Why must SYN-flood and slow-client tests run only in the approved isolated
     lab?
 22. What changed for legitimate students when overload defenses were enabled?
-23. Which code or analysis was AI-assisted, and how is that declared in the
-    report?
+23. Which parts of the implementation and analysis used outside tools,
+    and how did you verify those results? See D4, section 11.
 
 ## Practice rule
 

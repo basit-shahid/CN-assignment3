@@ -762,10 +762,9 @@ def d6():
     b = ['<h1>Individual contributions and undertaking (D6)</h1>',
          '<p>Online Exam Server, Computer Networks Assignment 3 · Submitted to Dr. Tahir Maqsood</p>',
          table(1, "Individual contributions", ["Group member", "Contribution"], [
-             ["Aizaz Noor · SP25-BSE-013", "Validated the project on his Ubuntu machine and supplied the Linux results (E1–E5). Recovered the raw evidence and ran the isolated-lab experiments E2–E8 and the packet captures on his machine, with AI assistance declared in D4 Section 11."],
-             ["Abdul Basit Shahid · SP25-BSE-001", "Maintained the repository and integrated the server, storage, load generator and tests. Reviewed and merged the Ubuntu validation work (commits 4c45c71 and 358071e)."]]),
-         """<p>Basit merged Aizaz's Ubuntu validation into the shared repository, so the commit history lists
-Basit as the author of that integrated work. AI assistance is declared in D4, Section 11.</p>
+             ["Aizaz Noor · SP25-BSE-013", "Validated the project on his Ubuntu machine and supplied the Linux results (E1–E5). Recovered the raw evidence and ran the isolated-lab experiments E2–E8 and the packet captures on his machine, as described in D4."],
+             ["Abdul Basit Shahid · SP25-BSE-001", "Maintained the repository and integrated the server, storage, load generator and tests. Reviewed and merged the Ubuntu validation work in PRs #1 and #2."]]),
+         """<p>Section 11 of D4 describes the tools and assistance used for the code, experiments and report.</p>
 <h2>Ethics undertaking</h2>
 <p>By signing below, each of us confirms the contribution statement and accepts individual
 responsibility for ethical use of this project. The security experiments in this assignment (SYN flood

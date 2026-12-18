@@ -72,15 +72,13 @@ seeds 101–105). Compare SAVE and GET_PAPER p95 across settings. The default
 three-question paper cannot establish large-transfer flow control or fairness.
 For a functional check use `CLIENTS=4 bash experiments/tcp_tuning.sh`.
 
-AI disclosure for this revision: OpenAI Codex added this experiment driver,
-measurement metrics and tests, the saved-payload assertion in the crash experiment and submission materials.
-
 ### Assignment package
-The D1 and D4 PDFs supersede the historical planning and report notes under
-docs/. Those notes describe earlier project stages. See the signed D6 form
-for the team's allocation and D4 for the tools declaration. The supplied
-Git history ends at 358071e. The submission source includes subsequent
-experiment and reporting updates. The E1 runner matches the one-second
+
+See [D4, section 11](report/out/D4-Final-Report.pdf) for the tools declaration
+and [D6](report/out/D6-Contributions-and-Ethics.pdf) for individual contributions
+and the undertaking. Both members must sign and date the submission copy.
+The final report covers the later lab experiments from PR #3 as well as
+the earlier Ubuntu measurements. The E1 runner matches the one-second
 save spacing in the processed input. To verify the source on Linux run:
 
 ```bash

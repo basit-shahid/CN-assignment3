@@ -85,7 +85,9 @@ Capture listen/accept and SYN queues, SYN retransmit timing, TIME_WAIT, keep-ali
 
 ## Work plan and contribution
 
-This is a solo project. The student designs, implements, tests, measures, analyzes, writes, and presents. AI-generated or reviewed work is declared in `AI_USAGE.md`; core server logic is written by the student.
+Aizaz Noor and Abdul Basit Shahid share responsibility for this project.
+[D6](../report/out/D6-Contributions-and-Ethics.pdf) describes each member's work.
+Section 11 of [D4](../report/out/D4-Final-Report.pdf) records the tools used.
 
 | Phase | Deliverable |
 |---|---|
